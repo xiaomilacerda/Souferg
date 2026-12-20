@@ -6,7 +6,7 @@ export type Product={id:string;name:string;category:string;description:string;pr
 // (mesmo enquadramento, diferença de compressão). Não criar segundo produto por esse arquivo.
 // As imagens só serão vinculadas após o envio dos arquivos otimizados ao repositório.
 export const products:Product[]=[
-{id:"short-breeze",name:"Short Breeze FERG",category:"Shorts",description:"Short FERG. Consulte a equipe para confirmar composição, cores, tamanhos e disponibilidade.",price:null,images:[],sizes:[],colors:[],available:false},
+{id:"short-breeze",name:"Short Breeze FERG",category:"Shorts",description:"Short Breeze FERG: modelagem soltinha, cintura alta, cós elástico, barra arredondada e bolso lateral com zíper. Tecido leve de poliéster com elastano, forro com elastano e secagem rápida. Outras peças das fotos não estão incluídas. Consulte tamanhos e medidas antes de comprar.",price:null,images:[],sizes:[],colors:[],available:false},
 {id:"short-ferg-fotos-mg",name:"Short FERG — identificação pendente",category:"Shorts",description:"Cadastro provisório das fotografias _MG_8162, _MG_8165, _MG_8167 e _MG_8291. Conferir os modelos antes de liberar a compra. A foto _MG_8296 já foi associada visualmente ao Short Breeze.",price:null,images:[],sizes:[],colors:[],available:false}
 ];
 export const categories=["Todos","Conjuntos","Tops","Leggings","Shorts","Bermudas","Camisetas","Jaquetas","Coletes","Bonés","Acessórios"];
