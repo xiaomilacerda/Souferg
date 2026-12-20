@@ -33,7 +33,7 @@ export default function Storefront(){
     </div>
     <p className="mt-12 text-[10px] uppercase tracking-[.22em] text-ink/50">FERG · Estilo e liberdade em cada escolha</p>
    </div>
-   <div className="relative min-h-[360px] overflow-hidden bg-[#d9ccde] sm:min-h-[500px] lg:min-h-[640px]">
+   <div className="relative aspect-[3/2] overflow-hidden bg-[#d9ccde] sm:aspect-auto sm:min-h-[500px] lg:min-h-[640px]">
     <img src="/images/brand/ferg-campanha-hero.webp" alt="Cinco mulheres vestindo conjuntos esportivos da coleção FERG" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-center"/>
     <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#111318]/45 to-transparent"/>
     <span className="absolute bottom-6 left-6 text-[10px] uppercase tracking-[.2em] text-white sm:left-10">FERG · Coleção feminina</span>
