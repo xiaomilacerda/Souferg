@@ -8,7 +8,8 @@ export default function Storefront(){
  const [selected,setSelected]=useState<Product|null>(null),[activePhoto,setActivePhoto]=useState(0),[size,setSize]=useState(""),[color,setColor]=useState(""),[qty,setQty]=useState(1);const [filter,setFilter]=useState("Todos"),[query,setQuery]=useState(""),[cart,setCart]=useState<Line[]>([]),[drawer,setDrawer]=useState(false),[menu,setMenu]=useState(false),[hydrated,setHydrated]=useState(false);
  useEffect(()=>{try{const stored=localStorage.getItem("ferg-cart");if(stored){const previous:Partial<Line>[]=JSON.parse(stored);if(Array.isArray(previous))setCart(previous.filter(x=>typeof x.id==="string").map(x=>({id:x.id!,size:x.size||"",color:x.color||"",key:x.key||[x.id,x.size||"",x.color||""].join("|"),qty:Math.max(1,Number(x.qty)||1)})))}}catch{}finally{setHydrated(true)}},[]);
  useEffect(()=>{if(hydrated)localStorage.setItem("ferg-cart",JSON.stringify(cart))},[cart,hydrated]);
- const shown=useMemo(()=>products.filter(p=>(filter==="Todos"||p.category===filter)&&p.name.toLowerCase().includes(query.toLowerCase())),[filter,query]);
+ const normalizeSearch=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR").trim();
+ const shown=useMemo(()=>{const term=normalizeSearch(query);return products.filter(p=>(filter==="Todos"||p.category===filter)&&(!term||normalizeSearch(`${p.name} ${p.category} ${p.description} ${p.colors.join(" ")}`).includes(term)))},[filter,query]);
  const lines=cart.map(l=>({product:products.find(p=>p.id===l.id),qty:l.qty,size:l.size,color:l.color,key:l.key})).filter((x):x is {product:Product;qty:number;size:string;color:string;key:string}=>!!x.product);
  const count=lines.reduce((s,l)=>s+l.qty,0);const total=lines.reduce((s,l)=>s+(l.product.price??0)*l.qty,0);
  function openProduct(p:Product){setSelected(p);setActivePhoto(0);setSize("");setColor("");setQty(1)}
