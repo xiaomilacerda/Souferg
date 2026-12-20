@@ -14,3 +14,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 ::selection{background:#c7d2e0;color:#262825}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(max-width:640px){.hero-title{letter-spacing:-.055em}.hero-editorial::after{width:95vw;height:95vw;right:-55%;bottom:-15%}}
+
+/* Refinamento visual FERG: ritmo, tipografia e acabamento premium */
+body{font-family:Arial,Helvetica,sans-serif}
+.editorial{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.035em}
+header nav a,footer a{transition:opacity .2s ease}header nav a:hover,footer a:hover{opacity:.55}
+#colecao article{min-width:0}#colecao article>div:first-child{border-radius:2px;position:relative}#colecao article img{display:block}#colecao article h3{line-height:1.25;text-wrap:balance}#colecao article button{transition:color .2s ease,border-color .2s ease}#colecao article button:hover{color:var(--ferg-blue);border-color:var(--ferg-blue)}
+#colecao input{min-height:36px}#colecao button[aria-pressed=true]{border-bottom:2px solid var(--ferg-blue);padding-bottom:9px}
+@media(max-width:640px){header .mx-auto{padding-top:14px;padding-bottom:14px}#colecao{padding-top:56px;padding-bottom:64px}#colecao article h3{font-size:1.1rem}#colecao article>p{margin-top:10px}#colecao .grid{column-gap:14px;row-gap:32px}#manifesto{padding-top:76px;padding-bottom:76px}}
