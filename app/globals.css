@@ -1,24 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root{color-scheme:light;--ferg-ink:#262825;--ferg-blue:#6D84A6;--ferg-sand:#F3F0E8}
-html{scroll-behavior:smooth;scroll-padding-top:6rem}
-body{background:#f9f8f5;color:var(--ferg-ink);-webkit-font-smoothing:antialiased}
-button,a{transition:color .2s ease,background-color .2s ease,border-color .2s ease,transform .3s ease,gap .25s ease}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--ferg-blue);outline-offset:4px}
-.editorial{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.045em}
-.hero-editorial{background:radial-gradient(circle at 85% 22%,rgba(109,132,166,.16),transparent 38%),linear-gradient(125deg,#f3f0e8 0%,#f8f7f3 64%,#e9edf2 100%)}
-.hero-editorial::after{content:"";position:absolute;right:-13%;bottom:-42%;width:65vw;height:65vw;max-width:850px;max-height:850px;border:1px solid rgba(109,132,166,.22);border-radius:50%;pointer-events:none}
-.hero-title{letter-spacing:-.065em;text-wrap:balance}
-.collection-empty{background:linear-gradient(145deg,rgba(243,240,232,.78),rgba(233,237,242,.6));}
+:root{color-scheme:light;--ferg-ink:#262825;--ferg-blue:#6D84A6;--ferg-sand:#F3F0E8;--ferg-paper:#FCFBF8}
+html{scroll-behavior:smooth;scroll-padding-top:6.5rem}
+body{margin:0;background:var(--ferg-paper);color:var(--ferg-ink);font-family:var(--font-ferg-sans),Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+.editorial{font-family:var(--font-ferg-editorial),Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.035em}
+button,a{transition:color .2s ease,background-color .2s ease,border-color .2s ease,opacity .25s ease}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--ferg-blue);outline-offset:3px}
 ::selection{background:#c7d2e0;color:#262825}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-@media(max-width:640px){.hero-title{letter-spacing:-.055em}.hero-editorial::after{width:95vw;height:95vw;right:-55%;bottom:-15%}}
-
-/* Refinamento visual FERG: ritmo, tipografia e acabamento premium */
-body{font-family:Arial,Helvetica,sans-serif}
-.editorial{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.035em}
-header nav a,footer a{transition:opacity .2s ease}header nav a:hover,footer a:hover{opacity:.55}
-#colecao article{min-width:0}#colecao article>div:first-child{border-radius:2px;position:relative}#colecao article img{display:block}#colecao article h3{line-height:1.25;text-wrap:balance}#colecao article button{transition:color .2s ease,border-color .2s ease}#colecao article button:hover{color:var(--ferg-blue);border-color:var(--ferg-blue)}
-#colecao input{min-height:36px}#colecao button[aria-pressed=true]{border-bottom:2px solid var(--ferg-blue);padding-bottom:9px}
-@media(max-width:640px){header .mx-auto{padding-top:14px;padding-bottom:14px}#colecao{padding-top:56px;padding-bottom:64px}#colecao article h3{font-size:1.1rem}#colecao article>p{margin-top:10px}#colecao .grid{column-gap:14px;row-gap:32px}#manifesto{padding-top:76px;padding-bottom:76px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

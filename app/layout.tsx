@@ -1,4 +1,7 @@
-import type { Metadata } from "next";
+import type {Metadata} from "next";
+import {DM_Sans,Cormorant_Garamond} from "next/font/google";
 import "./globals.css";
-export const metadata:Metadata={title:"FERG | Movimento com consciência",description:"FERG. Movimento com consciência. Moda para acompanhar o seu tempo.",robots:{index:false,follow:false}};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="pt-BR"><body>{children}</body></html>}
+const sans=DM_Sans({subsets:["latin"],display:"swap",variable:"--font-ferg-sans"});
+const editorial=Cormorant_Garamond({subsets:["latin"],weight:["400","500"],display:"swap",variable:"--font-ferg-editorial"});
+export const metadata:Metadata={title:"FERG | Movimento com consciência",description:"FERG. Moda feminina para acompanhar seu tempo. Descubra nossa coleção.",robots:{index:false,follow:false}};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="pt-BR"><body className={`${sans.variable} ${editorial.variable}`}>{children}</body></html>}
