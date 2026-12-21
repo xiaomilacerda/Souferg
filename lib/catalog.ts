@@ -18,6 +18,7 @@ export const swatches: Record<string, string> = {
 };
 // Indices follow the original, unmodified photographic inventory. No fallback across colors.
 const order: Record<string, Record<string, number[]>> = {
+  "bone-ferg": { Azul: [1, 2], Branco: [3, 4] },
   "camiseta-recortes": { Branco: [4, 6, 5, 7, 8], Bege: [1, 2, 3] },
   "colete-acqua-block": { Bege: [1, 4, 3, 2] },
   "camiseta-alongada-preta": { Preto: [3, 4, 1, 2] },
@@ -25,7 +26,7 @@ const order: Record<string, Record<string, number[]>> = {
   "conjunto-top-legging": {
     "Cinza-lavanda": [1, 3, 2],
     "Azul-marinho": [4],
-    Preto: [6],
+    Preto: [6, 5],
   },
   "legging-feminina": { "Cinza-lavanda": [3, 4, 5], Preto: [1, 2] },
   "jaqueta-feminina": { Preto: [2, 4, 3, 1] },
@@ -89,6 +90,7 @@ const views: Record<string, string[]> = {
     "costas com camiseta",
   ],
   "bermuda-feminina": ["frente", "costas", "perfil", "vista inteira"],
+  "bone-ferg": ["frente com beija-flor bordado", "perfil e aba", "aba curva", "detalhe do beija-flor"],
   "faixa-cabelo-ferg": ["detalhe da faixa", "faixa em uso"],
 };
 export const alt = (p: Product, c: string, src: string) =>
@@ -97,9 +99,7 @@ export const alt = (p: Product, c: string, src: string) =>
     .join(" · ");
 export const findProduct = (id: string) => products.find((p) => p.id === id);
 export const description = (p: Product) =>
-  p.id === "bone-ferg"
-    ? "Boné FERG de aba curva. Consulte a equipe para ver o bordado, o ajuste e as cores disponíveis."
-    : p.description.split(/ Consulte| Outras peças/)[0];
+  p.description.split(/ Consulte| Outras peças/)[0];
 export const related: Record<string, string[]> = {
   "short-saia": ["top-alcas-finas", "camiseta-recortes"],
   "top-alcas-finas": ["short-saia", "bermuda-feminina"],
