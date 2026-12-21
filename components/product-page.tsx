@@ -6,10 +6,9 @@ import {ArrowLeft,ArrowRight,Check,ChevronLeft,ChevronRight,Maximize2,Minus,Plus
 import {type Product} from "@/lib/products";
 import {BRL,CartDrawer,useCart,openWhatsApp} from "@/components/cart";
 
-function ProductGallery({product,active,setActive}:{product:Product;active:number;setActive:(i:number)=>void}){
+function ProductGallery({product,pictures,active,setActive}:{product:Product;pictures:string[];active:number;setActive:(i:number)=>void}){
  const [lightbox,setLightbox]=useState(false),[zoom,setZoom]=useState(1),[offset,setOffset]=useState({x:0,y:0});
  const touch=useRef<{distance:number;x:number;y:number;startX:number;startY:number}|null>(null);
- const pictures=product.images;
  const select=(i:number)=>{setActive((i+pictures.length)%pictures.length);setZoom(1);setOffset({x:0,y:0})};
  useEffect(()=>{if(!lightbox)return;const old=document.body.style.overflow;document.body.style.overflow="hidden";const key=(e:KeyboardEvent)=>{if(e.key==="Escape")setLightbox(false);if(e.key==="ArrowRight")select(active+1);if(e.key==="ArrowLeft")select(active-1)};window.addEventListener("keydown",key);return()=>{document.body.style.overflow=old;window.removeEventListener("keydown",key)}},[lightbox,active]);
  const onStart=(e:React.TouchEvent)=>{if(e.touches.length===2){const a=e.touches[0],b=e.touches[1];touch.current={distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:zoom,y:0,startX:a.clientX,startY:a.clientY}}else if(e.touches.length===1){touch.current={distance:0,x:offset.x,y:offset.y,startX:e.touches[0].clientX,startY:e.touches[0].clientY}}};
@@ -40,20 +39,21 @@ function ProductGallery({product,active,setActive}:{product:Product;active:numbe
 }
 export default function ProductPage({product}:{product:Product}){
  const cart=useCart(),[open,setOpen]=useState(false),[active,setActive]=useState(0),[size,setSize]=useState(""),[color,setColor]=useState(""),[quantity,setQuantity]=useState(1),[error,setError]=useState("");
- const add=()=>{if(product.sizes.length&&!size){setError("Selecione um tamanho.");return}if(product.colors.length&&!color){setError("Selecione uma cor.");return}cart.add(product,size,color,quantity,product.images[active]);setError("");setOpen(true)};
+ const visiblePictures=color&&product.imagesByColor?.[color]?.length?product.imagesByColor[color]:product.images;
+ const add=()=>{if(product.sizes.length&&!size){setError("Selecione um tamanho.");return}if(product.colors.length&&!color){setError("Selecione uma cor.");return}cart.add(product,size,color,quantity,visiblePictures[active]||visiblePictures[0]);setError("");setOpen(true)};
  return <div className="min-h-screen bg-[#FCFBF8] text-ink">
   <div className="border-b border-ink/10 bg-ink py-2 text-center text-[10px] uppercase tracking-[.2em] text-white">FERG · Movimento com consciência</div>
   <header className="sticky top-0 z-30 border-b border-ink/10 bg-[#FCFBF8]/95 backdrop-blur"><div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4 md:px-12"><Link href="/#colecao" className="flex min-h-11 items-center gap-2 text-xs uppercase tracking-wider"><ArrowLeft size={18}/> <span className="hidden sm:inline">Voltar à coleção</span><span className="sm:hidden">Coleção</span></Link><Link href="/" className="flex items-center gap-2"><Image src="/images/brand/ferg-beija-flor-oficial.png" width={30} height={30} alt=""/><Image src="/ferg-logo.svg" width={95} height={27} alt="FERG"/></Link><button aria-label={`Abrir sacola com ${cart.count} itens`} className="flex min-h-11 items-center gap-2" onClick={()=>setOpen(true)}><ShoppingBag size={21}/><span className="text-xs">{cart.count}</span></button></div></header>
   <main className="mx-auto max-w-[1440px] px-0 pb-24 md:px-12 md:pt-10">
    <nav aria-label="Caminho do produto" className="hidden pb-7 text-xs text-ink/55 md:block"><Link href="/">Início</Link><span className="mx-2">/</span><Link href="/#colecao">Coleção</Link><span className="mx-2">/</span>{product.category}</nav>
    <div className="grid items-start md:grid-cols-[minmax(0,1.15fr)_minmax(320px,.85fr)] md:gap-12 lg:gap-20">
-    <div className="min-w-0"><ProductGallery product={product} active={active} setActive={setActive}/></div>
+    <div className="min-w-0"><ProductGallery product={product} pictures={visiblePictures} active={active} setActive={setActive}/></div>
     <div className="min-w-0 px-5 pt-8 sm:px-8 md:sticky md:top-28 md:px-0 md:pt-3">
      <p className="text-[11px] uppercase tracking-[.2em] text-blue">{product.category} · FERG</p>
      <h1 className="editorial mt-3 text-[clamp(2rem,3.2vw,3.4rem)] leading-[1.1]">{product.name}</h1>
      <p className="mt-5 text-xl">{product.price===null?"Preço sob consulta":BRL(product.price)}</p>
      <div className="mt-9 h-px bg-ink/10"/>
-     {!!product.colors.length&&<fieldset className="mt-7"><legend className="text-xs font-semibold uppercase tracking-[.12em]">Cor {color&&<span className="ml-1 font-normal normal-case tracking-normal text-ink/60">— {color}</span>}</legend><div className="mt-3 flex flex-wrap gap-2">{product.colors.map(c=><button key={c} type="button" onClick={()=>{setColor(c);setError("")}} aria-pressed={c===color} className={`min-h-11 border px-4 text-sm ${c===color?"border-ink bg-ink text-white":"border-ink/20 hover:border-ink"}`}>{c}</button>)}</div></fieldset>}
+     {!!product.colors.length&&<fieldset className="mt-7"><legend className="text-xs font-semibold uppercase tracking-[.12em]">Cor {color&&<span className="ml-1 font-normal normal-case tracking-normal text-ink/60">— {color}</span>}</legend><div className="mt-3 flex flex-wrap gap-2">{product.colors.map(c=><button key={c} type="button" onClick={()=>{setColor(c);setActive(0);setError("")}} aria-pressed={c===color} className={`min-h-11 border px-4 text-sm ${c===color?"border-ink bg-ink text-white":"border-ink/20 hover:border-ink"}`}>{c}</button>)}</div></fieldset>}
      {!!product.sizes.length&&<fieldset className="mt-7"><legend className="text-xs font-semibold uppercase tracking-[.12em]">Tamanho {size&&<span className="ml-1 font-normal normal-case tracking-normal text-ink/60">— {size}</span>}</legend><div className="mt-3 flex gap-2">{product.sizes.map(s=><button key={s} type="button" aria-pressed={s===size} onClick={()=>{setSize(s);setError("")}} className={`flex h-12 min-w-12 items-center justify-center border text-sm ${s===size?"border-ink bg-ink text-white":"border-ink/20 hover:border-ink"}`}>{s}</button>)}</div></fieldset>}
      <div className="mt-7 flex items-center justify-between border-t border-ink/10 pt-6"><span className="text-xs font-semibold uppercase tracking-widest">Quantidade</span><div className="flex items-center border border-ink/25"><button onClick={()=>setQuantity(Math.max(1,quantity-1))} className="flex h-11 w-11 items-center justify-center" aria-label="Diminuir quantidade"><Minus size={17}/></button><span className="min-w-8 text-center text-sm tabular-nums">{quantity}</span><button onClick={()=>setQuantity(Math.min(20,quantity+1))} className="flex h-11 w-11 items-center justify-center" aria-label="Aumentar quantidade"><Plus size={17}/></button></div></div>
      {error&&<p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
