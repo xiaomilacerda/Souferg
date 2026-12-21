@@ -29,18 +29,19 @@ export const pages: Record<string, Info> = {
     ],
     ask: "Quero confirmar as medidas de uma peça.",
   },
+
   atendimento: {
     title: "Fale com a FERG",
     intro:
-      "Escolha uma peça, tire dúvidas sobre o caimento ou peça ajuda para acompanhar seu pedido.",
+      "Quer escolher uma peça ou precisa de ajuda com uma compra? Fale com a gente pelo WhatsApp ou escolha um dos e-mails abaixo.",
     blocks: [
       [
-        "Antes de escolher",
-        "Informe o nome da peça, a cor e o tamanho que você procura. Para consultar a entrega, inclua seu CEP.",
+        "Sobre um pedido",
+        "Informe seu nome, a referência da compra, se tiver, e uma breve descrição do que aconteceu. Se já estamos conversando por e-mail, responda na mesma conversa.",
       ],
       [
-        "Já fez um pedido?",
-        "Informe a referência do pedido e o que precisa resolver. Evite enviar senhas ou dados completos de cartão.",
+        "Cuide dos seus dados",
+        "Não pedimos senhas, códigos de autenticação ou os dados completos do cartão pelo WhatsApp ou por e-mail.",
       ],
     ],
     ask: "Preciso de ajuda com a loja.",
@@ -48,35 +49,55 @@ export const pages: Record<string, Info> = {
   entregas: {
     title: "Entregas e frete",
     intro:
-      "O valor do frete fica fora do subtotal da sacola. Consulte a entrega para o seu endereço antes de confirmar a compra.",
+      "O subtotal da sacola mostra o valor das peças com preço confirmado. A equipe calcula o frete pelo seu CEP antes de você fechar o pedido.",
     blocks: [
       [
-        "Como consultar",
-        "Adicione as peças à sacola e toque em “Revisar no WhatsApp”. Na conversa, informe seu CEP para verificar as opções de entrega e o prazo estimado.",
+        "Como consultar o frete",
+        "Na sacola, toque em “Revisar no WhatsApp”. Envie a seleção e seu CEP na conversa. A equipe informa as opções de envio, o custo e o prazo total, incluindo a preparação e o transporte.",
       ],
       [
-        "Antes de pagar",
-        "Confira com a equipe o endereço, o prazo de envio, a previsão de chegada e o valor total com frete.",
+        "Antes de confirmar",
+        "Confira o valor final com frete e o endereço completo, incluindo número, complemento, bairro, cidade e CEP. Se precisar corrigir algo, avise assim que possível. Depois do despacho, a alteração depende da transportadora.",
       ],
       [
-        "Acompanhar a entrega",
-        "Se já comprou, informe a referência do pedido para consultar o andamento com a FERG.",
+        "Preparação e rastreamento",
+        "A preparação começa após a confirmação do pagamento. Quando a transportadora fornecer um código de rastreamento, a FERG vai compartilhá-lo com você.",
+      ],
+      [
+        "Se a entrega atrasar ou não houver ninguém em casa",
+        "Informe a referência do pedido. Verificamos com a transportadora se haverá outra tentativa, retirada ou retorno da encomenda e orientamos você sobre as opções disponíveis.",
+      ],
+      [
+        "Ao receber",
+        "Confira a embalagem e as peças. Se faltar algo ou houver danos, avise a equipe. Fotos podem ajudar a identificar o problema, mas são opcionais.",
       ],
     ],
-    ask: "Quero consultar frete e prazo de entrega.",
+    ask: "Quero consultar o frete e o prazo de entrega.",
   },
   trocas: {
     title: "Trocas e devoluções",
     intro:
-      "Para solicitar uma troca ou devolução, fale com a equipe FERG e identifique o pedido.",
+      "Você pode falar com a FERG pelo WhatsApp ou por e-mail. Se tiver a referência da compra, envie junto com o nome da peça e a data de recebimento.",
     blocks: [
       [
-        "O que informar",
-        "Tenha em mãos a referência da compra, a data de recebimento e o nome da peça. Para trocar tamanho ou cor, indique a opção desejada.",
+        "Desisti da compra online",
+        "Você tem 7 dias corridos a partir do recebimento da peça para comunicar a desistência, sem precisar justificar. Basta avisar dentro do prazo, inclusive pelo canal da compra. A devolução é gratuita e o reembolso integral inclui o frete original.",
       ],
       [
-        "Próximos passos",
-        "Peça orientação sobre prazos, envio, eventuais custos e forma de reembolso para o seu caso. Confirme o endereço e as instruções antes de postar a peça.",
+        "Quero outro tamanho, cor ou modelo",
+        "Diga qual peça você tem e qual opção prefere. A equipe confere a disponibilidade e explica as condições e eventuais custos da troca por preferência. Isso não limita o direito de arrependimento nem a garantia legal.",
+      ],
+      [
+        "A peça veio com defeito, danificada ou diferente do pedido",
+        "Descreva o que aconteceu. Se quiser, envie fotos para facilitar a análise. A FERG orientará sobre as soluções previstas no Código de Defesa do Consumidor e assumirá os custos de transporte cabíveis por defeito ou erro da loja.",
+      ],
+      [
+        "Como devolver",
+        "Aguarde as orientações de postagem ou coleta antes de enviar a peça. Embale-a de forma que fique protegida no transporte. Abrir a embalagem para examinar o produto não impede o arrependimento.",
+      ],
+      [
+        "Como acompanhar o reembolso",
+        "A FERG orienta sobre a restituição conforme a forma de pagamento utilizada. No cartão, a data em que o crédito aparece na fatura pode variar conforme a administradora. Para acompanhar, responda na mesma conversa do atendimento.",
       ],
     ],
     ask: "Quero solicitar uma troca ou devolução.",
@@ -101,85 +122,132 @@ export const pages: Record<string, Info> = {
     ],
     ask: "Como devo cuidar da minha peça?",
   },
+
   "perguntas-frequentes": {
     title: "Perguntas frequentes",
-    intro: "Da escolha da cor ao envio do pedido.",
+    intro: "Da escolha do tamanho ao recebimento da sua peça.",
     blocks: [
       [
-        "Como faço um pedido?",
-        "Selecione cor e tamanho, adicione as peças à sacola e envie a seleção pelo WhatsApp. Confira disponibilidade, pagamento e entrega com a equipe.",
+        "Como escolher meu tamanho?",
+        "Abra o Guia de medidas na página da peça. Veja quais medidas tirar e consulte a equipe sobre o caimento do modelo antes de decidir.",
       ],
       [
-        "O que significa sob consulta?",
-        "A equipe informa o preço da peça pelo WhatsApp. A sacola soma apenas os valores já apresentados.",
+        "A cor é igual à da foto?",
+        "A iluminação do ensaio e os ajustes da tela podem alterar um pouco a tonalidade. Se estiver em dúvida, indique a peça e a cor ao falar com a gente.",
       ],
       [
-        "As outras peças da foto estão incluídas?",
-        "Confira o nome e a descrição do produto. Os acessórios e as peças de composição do look são vendidos separadamente, salvo os itens descritos como parte de um conjunto.",
+        "O look inclui todas as peças da foto?",
+        "Confira o nome e a descrição. As peças usadas para compor o look são vendidas separadamente, exceto as que fazem parte de um conjunto identificado.",
       ],
       [
-        "Como saber se a peça vai servir?",
-        "Veja o guia de medidas e confirme o caimento do modelo pelo atendimento.",
+        "Como comprar e confirmar o estoque?",
+        "Escolha a cor e o tamanho, quando aplicável. Adicione a peça à sacola e toque em “Revisar no WhatsApp”. Envie a mensagem para conferir o estoque com a equipe. A sacola não reserva as peças.",
       ],
       [
-        "Como alterar uma escolha?",
-        "Abra a sacola, toque em Editar opções e salve a nova cor ou tamanho. Para um pedido já enviado, fale com a equipe.",
+        "O que significa “sob consulta”?",
+        "A equipe informa o valor pelo WhatsApp. A sacola soma apenas os preços já confirmados. Confira o total de todas as peças e o frete antes de pagar.",
+      ],
+      [
+        "Como faço o pagamento?",
+        "A equipe apresenta as opções de pagamento na conversa, antes de você confirmar a compra. Guarde a confirmação enviada pelo atendimento.",
+      ],
+      [
+        "Posso corrigir ou cancelar meu pedido?",
+        "Na sacola, toque em “Editar opções” e salve a nova seleção. Se já enviou o pedido, fale com a FERG assim que possível. A alteração depende da etapa do envio. Consulte também as condições de arrependimento.",
+      ],
+      [
+        "Quanto custa o frete e quando chega?",
+        "Envie o CEP pelo WhatsApp junto com as peças da sacola. A equipe informa o custo e a previsão de entrega antes da confirmação.",
+      ],
+      [
+        "Como acompanhar a entrega?",
+        "Informe a referência da compra à equipe de pedidos. Se houver rastreamento, você receberá o código da transportadora.",
+      ],
+      [
+        "Como peço uma troca ou devolução?",
+        "Fale pelo canal da compra ou pelo e-mail de atendimento. Em compras online, você pode comunicar o arrependimento em até 7 dias corridos após receber a peça. Consulte a página de trocas para ver como devolver.",
       ],
     ],
     ask: "Tenho uma dúvida sobre a coleção.",
   },
   "nossa-historia": {
-    title: "A mulher FERG",
-    intro: "Seu movimento. Suas escolhas. Seu tempo.",
+    title: "Nossa história",
+    intro:
+      "Conheça a Fer, a menina que sonhava em criar roupas, e a história por trás do nome e do beija-flor da FERG.",
     blocks: [
       [
-        "A marca",
-        "Um treino, uma caminhada ou uma pausa no meio do dia. A FERG reúne peças que acompanham esses momentos e deixam espaço para cada mulher escolher como se vestir.",
+        "Quatro letras. Uma história.",
+        "Fernanda juntou as três letras do seu apelido à inicial do sobrenome. Assim, a Fer deu nome à FERG.",
       ],
       [
-        "Manifesto",
-        "Movimento também é mudar de ideia, respeitar uma pausa e encontrar o próprio ritmo. É escolher o que faz sentido para o seu corpo e para o seu dia. FERG. Movimento com consciência.",
+        "Por que o beija-flor?",
+        "Pequeno e cheio de energia, o beija-flor representa a leveza, a liberdade e o movimento que a Fer queria levar para as roupas.",
+      ],
+      [
+        "Para todas as versões de você.",
+        "Tem dia de treino, de trabalho, de encontros. Tem dia de pausa. A FERG nasceu para acompanhar essas mudanças de ritmo e deixar você livre para escolher o que vestir.",
       ],
     ],
-    ask: "Quero conhecer melhor a coleção.",
+    ask: "Quero conhecer a coleção.",
   },
   privacidade: {
-    title: "Privacidade na loja",
+    title: "Política de privacidade",
     intro:
-      "Veja como funcionam a sacola, as preferências de navegação e o contato com a equipe.",
+      "Saiba o que fica no seu navegador, quais informações chegam à FERG e como falar com a gente sobre seus dados.",
     blocks: [
       [
         "Dados no navegador",
-        "Para recuperar sua sacola, o site grava neste navegador os identificadores das peças, tamanhos, cores e quantidades. Durante a sessão, o site também pode lembrar a última peça visitada e o tamanho escolhido por peça. Remova os itens ou limpe os dados do site para apagar essas informações.",
+        "A sacola guarda neste navegador a identificação das peças, as cores, os tamanhos e as quantidades. Durante a sessão, a loja também pode lembrar o último produto visitado, os filtros e o tamanho escolhido. Você pode remover itens da sacola ou limpar os dados do site nas configurações do navegador.",
       ],
       [
-        "Conversa pelo WhatsApp",
-        "O botão de pedido abre uma mensagem com a seleção e o subtotal. Revise o texto antes de enviar. WhatsApp e Instagram são serviços externos com práticas próprias de privacidade.",
+        "Contato e pedidos",
+        "Ao tocar no botão do WhatsApp, a seleção e o subtotal são incluídos no link que abre o aplicativo. Você pode revisar a mensagem antes de enviá-la à equipe. WhatsApp e Instagram têm políticas de privacidade próprias.",
       ],
       [
-        "Dúvidas sobre seus dados",
-        "Para consultar como a equipe trata os dados do atendimento ou solicitar acesso, correção ou exclusão, entre em contato com a FERG.",
+        "Como usamos as informações",
+        "Podemos usar nome, contato, endereço, histórico do pedido e informações de pagamento e faturamento para atender você, processar a compra, organizar a entrega, emitir documentos fiscais e resolver trocas ou devoluções. A hospedagem pode registrar dados técnicos de acesso, como endereço IP.",
+      ],
+      [
+        "Compartilhamento e conservação",
+        "Conforme o serviço, usamos prestadores de hospedagem, e-mail, pagamentos e transporte. O encaminhamento e a gestão de e-mails podem envolver ImprovMX e Gmail. O tratamento pode ser necessário para executar o contrato ou cumprir obrigações legais. Conservamos os dados pelo tempo necessário para essas finalidades e para o exercício de direitos.",
+      ],
+      [
+        "Seus direitos",
+        "Você pode pedir confirmação do tratamento, acesso, correção, informações sobre compartilhamento e, quando cabível, eliminação dos dados ou revogação do consentimento. Podemos precisar confirmar sua identidade. Se a solicitação não for resolvida, você pode recorrer à Autoridade Nacional de Proteção de Dados (ANPD).",
       ],
     ],
     ask: "Quero falar sobre meus dados pessoais.",
   },
   termos: {
-    title: "Termos de uso",
-    intro: "Como utilizar o catálogo e encaminhar uma seleção à FERG.",
+    title: "Termos de uso e compra",
+    intro:
+      "Veja como escolher as peças, revisar os valores e confirmar sua compra com a FERG.",
     blocks: [
       [
-        "Seleção na loja",
-        "Confira a descrição, a cor e o tamanho antes de enviar o pedido. A sacola registra sua seleção sem reservar estoque.",
+        "Produtos e disponibilidade",
+        "Confira a descrição, as cores e os tamanhos. A iluminação e a tela podem influenciar a percepção de cor. A sacola registra a seleção sem reservar estoque.",
       ],
       [
-        "Confirmação e pagamento",
-        "O envio da mensagem inicia o atendimento. Confirme a disponibilidade, os preços pendentes, a forma de pagamento, o frete e o valor total na conversa.",
+        "Confirmação pelo WhatsApp",
+        "Ao enviar a seleção, você inicia o atendimento. Antes de confirmar, revise com a equipe as peças, as quantidades, a disponibilidade, o endereço, o prazo e a forma de pagamento.",
       ],
       [
-        "Atendimento após a compra",
-        "Guarde a confirmação do pedido para consultar a entrega ou solicitar uma troca ou devolução.",
+        "Preços e pagamento",
+        "Os preços são em reais. Itens sob consulta e frete ficam fora do subtotal. A equipe informa o valor final com todos os custos antes da confirmação. A preparação começa após a confirmação do pagamento.",
+      ],
+      [
+        "Correções, cancelamentos e trocas",
+        "Avise a equipe assim que identificar um erro. Nas compras online, você pode comunicar a desistência em até 7 dias corridos após receber o produto, sem justificativa e sem custo de devolução. Consulte Trocas e devoluções para conhecer os procedimentos e as garantias.",
+      ],
+      [
+        "Se a oferta não for cumprida",
+        "Conforme o caso, você pode exigir o cumprimento da oferta, aceitar um produto equivalente ou cancelar a compra com restituição do valor pago, sem prejuízo dos demais direitos previstos em lei.",
+      ],
+      [
+        "Após a compra",
+        "Guarde a confirmação do pedido para acompanhar a entrega ou solicitar atendimento. Alterações futuras destes termos não modificam as condições das compras já concluídas.",
       ],
     ],
-    ask: "Tenho uma dúvida sobre o funcionamento da loja.",
+    ask: "Tenho uma dúvida sobre as condições de compra.",
   },
 };
