@@ -1,2 +1,9 @@
-import type { MetadataRoute } from "next";
-export default function robots():MetadataRoute.Robots{return {rules:{userAgent:"*",disallow:"/"}}}
+import { origin, released } from "@/lib/site";
+export default function robots() {
+  return released
+    ? {
+        rules: { userAgent: "*", allow: "/" },
+        sitemap: origin + "/sitemap.xml",
+      }
+    : { rules: { userAgent: "*", disallow: "/" } };
+}

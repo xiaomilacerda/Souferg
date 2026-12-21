@@ -1,70 +1,361 @@
 "use client";
-import {useEffect,useState} from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { ShoppingBag, Plus, Minus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import {Minus,Plus,ShoppingBag,X,ArrowRight,Trash2} from "lucide-react";
-import {products,type Product} from "@/lib/products";
-
-export type CartLine={key:string;id:string;size:string;color:string;qty:number;image:string};
-export const BRL=(n:number)=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(n);
-const keyFor=(id:string,size:string,color:string)=>[id,size,color].join("|");
-const cartKey="ferg-cart-v2";
-export function useCart(){
- const [items,setItems]=useState<CartLine[]>([]);
- const [ready,setReady]=useState(false);
- useEffect(()=>{
-  try{
-   const saved=localStorage.getItem(cartKey)||localStorage.getItem("ferg-cart");
-   if(saved){const parsed:unknown=JSON.parse(saved);if(Array.isArray(parsed))setItems(parsed.filter((x):x is Record<string,unknown>=>!!x&&typeof x==="object"&&typeof x.id==="string").map(x=>({
-    id:String(x.id),size:String(x.size||""),color:String(x.color||""),key:keyFor(String(x.id),String(x.size||""),String(x.color||"")),qty:Math.min(20,Math.max(1,Number(x.qty)||1)),image:typeof x.image==="string"?x.image:""
-   })).filter(x=>products.some(p=>p.id===x.id)));}
-  }catch{}setReady(true);
- },[]);
- useEffect(()=>{if(ready)localStorage.setItem(cartKey,JSON.stringify(items))},[items,ready]);
- function add(p:Product,size:string,color:string,qty=1,image?:string){
-  const key=keyFor(p.id,size,color);
-  setItems(previous=>{const old=previous.find(i=>i.key===key);return old?previous.map(i=>i.key===key?{...i,qty:Math.min(20,i.qty+qty)}:i):[...previous,{key,id:p.id,size,color,qty:Math.min(20,qty),image:image||p.images[0]||""}]});
- }
- function adjust(key:string,qty:number){setItems(prev=>prev.map(i=>i.key===key?{...i,qty:Math.min(20,Math.max(0,i.qty+qty))}:i).filter(i=>i.qty>0))}
- function remove(key:string){setItems(prev=>prev.filter(i=>i.key!==key))}
- const lines=items.flatMap(i=>{const product=products.find(p=>p.id===i.id);return product?[{...i,product}]:[]});
- return {items:lines,add,adjust,remove,count:lines.reduce((n,i)=>n+i.qty,0),total:lines.reduce((n,i)=>n+(i.product.price??0)*i.qty,0),hasUnknown:lines.some(i=>i.product.price===null)};
+import {
+  brl,
+  contact,
+  findProduct,
+  shortName,
+  pictures,
+  alt,
+} from "@/lib/catalog";
+import { Modal } from "./modal";
+type Line = { id: string; size: string; color: string; qty: number };
+const key = (i: Line) => [i.id, i.color, i.size].join("|");
+const storage = "ferg-cart-v2";
+const limit = (v: number) => Math.max(1, Math.min(20, Math.floor(v) || 1));
+function merge(items: Line[], item: Line) {
+  const same = items.find((i) => key(i) === key(item));
+  return same
+    ? items.map((i) =>
+        i === same ? { ...i, qty: limit(i.qty + item.qty) } : i,
+      )
+    : [...items, { ...item, qty: limit(item.qty) }];
 }
-export type CartState=ReturnType<typeof useCart>;
-const WA="555198777096";
-export function openWhatsApp(message:string){window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer")}
-export function CartDrawer({cart,open,onClose}:{cart:CartState;open:boolean;onClose:()=>void}){
- useEffect(()=>{if(!open)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const close=(e:KeyboardEvent)=>{if(e.key==="Escape")onClose()};window.addEventListener("keydown",close);return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",close)}},[open,onClose]);
- if(!open)return null;
- const checkout=()=>{
-  if(!cart.items.length)return;
-  const detail=cart.items.map(i=>`• ${i.product.name} | Tamanho: ${i.size||"a confirmar"} | Cor: ${i.color||"a confirmar"} | Quantidade: ${i.qty} | ${i.product.price===null?"Preço a confirmar":BRL(i.product.price*i.qty)}`).join("\n");
-  openWhatsApp(`Olá! Vim pelo site FERG e gostaria de finalizar este pedido:\n\n${detail}\n\n${cart.hasUnknown?"Subtotal dos itens com preço confirmado":"Subtotal"}: ${BRL(cart.total)}\n\nPor gentileza, confirme disponibilidade, frete e valor final.`);
- };
- return <div className="fixed inset-0 z-[100]">
-  <button className="absolute inset-0 bg-black/50" aria-label="Fechar sacola" onClick={onClose}/>
-  <aside role="dialog" aria-modal="true" aria-label="Sua sacola FERG" className="absolute right-0 top-0 flex h-full w-full max-w-[480px] flex-col bg-[#FCFBF8] shadow-2xl">
-   <div className="flex items-center justify-between border-b border-ink/10 px-5 py-6 sm:px-8"><div><p className="text-[11px] uppercase tracking-[.2em] text-ink/50">Seleção FERG</p><h2 className="editorial mt-1 text-3xl">Sua sacola <span className="text-lg text-ink/50">({cart.count})</span></h2></div><button aria-label="Fechar sacola" className="flex h-11 w-11 items-center justify-center" onClick={onClose}><X size={23}/></button></div>
-   <div className="flex-1 overflow-y-auto px-5 sm:px-8">
-    {!cart.items.length?<div className="flex h-full flex-col items-center justify-center gap-5 text-center"><ShoppingBag size={38} strokeWidth={1} className="text-blue"/><p className="editorial text-2xl">Sua seleção começa aqui.</p><button className="border-b border-ink pb-1 text-xs uppercase tracking-widest" onClick={onClose}>Explorar coleção</button></div>:
-    cart.items.map(i=><div key={i.key} className="flex gap-4 border-b border-ink/10 py-6">
-     <Link href={`/produto/${i.product.id}`} onClick={onClose} aria-label={`Ver ${i.product.name}`} className="relative h-[116px] w-[88px] shrink-0 overflow-hidden bg-mist">{(i.image||i.product.images[0])?<Image src={i.image||i.product.images[0]} alt={i.product.name} fill sizes="88px" className="object-contain"/>:<span className="flex h-full items-center justify-center text-xs text-ink/50">FERG</span>}</Link>
-     <div className="min-w-0 flex-1">
-      <Link href={`/produto/${i.product.id}`} onClick={onClose} className="editorial text-lg leading-5 hover:underline">{i.product.name}</Link>
-      <p className="mt-2 text-xs text-ink/60">{i.size?`Tamanho ${i.size}`:"Tamanho único"}{i.color?` · ${i.color}`:""}</p>
-      <p className="mt-2 text-sm font-medium">{i.product.price===null?"Valor sob consulta":BRL(i.product.price)}</p>
-      <div className="mt-3 flex items-center justify-between">
-       <div className="flex items-center border border-ink/20"><button className="flex h-9 w-9 items-center justify-center" aria-label={`Diminuir quantidade de ${i.product.name}`} onClick={()=>cart.adjust(i.key,-1)}><Minus size={14}/></button><span className="min-w-5 text-center text-sm tabular-nums">{i.qty}</span><button className="flex h-9 w-9 items-center justify-center" aria-label={`Aumentar quantidade de ${i.product.name}`} onClick={()=>cart.adjust(i.key,1)}><Plus size={14}/></button></div>
-       <button className="flex h-10 w-10 items-center justify-center text-ink/50 hover:text-ink" aria-label={`Remover ${i.product.name}`} onClick={()=>cart.remove(i.key)}><Trash2 size={16}/></button>
-      </div>
-     </div>
-    </div>)}
-   </div>
-   {!!cart.items.length&&<div className="border-t border-ink/15 bg-[#FCFBF8] px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-6 sm:px-8">
-    <div className="flex items-center justify-between gap-3"><span className="text-sm">{cart.hasUnknown?"Subtotal parcial":"Subtotal"}</span><strong className="text-xl tabular-nums">{BRL(cart.total)}</strong></div>
-    <p className="mt-2 text-xs leading-5 text-ink/60">Frete, disponibilidade e {cart.hasUnknown?"valores pendentes":"valor final"} serão confirmados antes do pagamento.</p>
-    <button onClick={checkout} className="mt-5 flex min-h-14 w-full items-center justify-center gap-3 bg-ink px-5 text-xs font-semibold uppercase tracking-[.14em] text-white hover:bg-blue">Finalizar pelo WhatsApp <ArrowRight size={17}/></button>
-   </div>}
-  </aside>
- </div>;
+const Context = createContext<{
+  add: (line: Line) => void;
+  open: () => void;
+  count: number;
+}>({ add: () => {}, open: () => {}, count: 0 });
+export const useCart = () => useContext(Context);
+export function BagButton() {
+  const { open, count } = useCart();
+  return (
+    <button
+      className="icon gap-1"
+      aria-label={"Abrir sacola com " + count + " itens"}
+      onClick={open}
+    >
+      <ShoppingBag size={21} />
+      <span className="text-xs">{count}</span>
+    </button>
+  );
+}
+export function Quantity({
+  value,
+  set,
+  name = "",
+}: {
+  value: number;
+  set: (n: number) => void;
+  name?: string;
+}) {
+  return (
+    <div className="inline-flex border border-black/20 items-center text-sm">
+      <button
+        aria-label={"Diminuir quantidade " + name}
+        disabled={value <= 1}
+        className="icon"
+        onClick={() => set(value - 1)}
+      >
+        <Minus size={15} />
+      </button>
+      <span className="min-w-6 text-center" aria-live="polite">
+        {value}
+      </span>
+      <button
+        aria-label={"Aumentar quantidade " + name}
+        disabled={value >= 20}
+        className="icon"
+        onClick={() => set(value + 1)}
+      >
+        <Plus size={15} />
+      </button>
+    </div>
+  );
+}
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<Line[]>([]),
+    [ready, setReady] = useState(false),
+    [visible, show] = useState(false),
+    [undo, setUndo] = useState<Line>(),
+    [warning, warn] = useState(""),
+    [editing, edit] = useState<Line>();
+  const [original, setOriginal] = useState("");
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(
+        localStorage.getItem(storage) ??
+          localStorage.getItem("ferg-cart") ??
+          "[]",
+      );
+      let valid: Line[] = [];
+      if (Array.isArray(raw))
+        for (const i of raw) {
+          const p = findProduct(i?.id);
+          if (
+            !p ||
+            !p.colors.includes(i.color) ||
+            (p.sizes.length && !p.sizes.includes(i.size))
+          ) {
+            warn("Algumas opções mudaram. Confira sua seleção.");
+            continue;
+          }
+          valid = merge(valid, {
+            id: p.id,
+            color: i.color,
+            size: p.sizes.length ? i.size : "",
+            qty: limit(Number(i.qty)),
+          });
+        }
+      setItems(valid);
+    } catch {
+      warn("Não foi possível recuperar a sacola anterior.");
+    }
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (ready)
+      try {
+        localStorage.setItem(storage, JSON.stringify(items));
+      } catch {
+        warn("Esta sacola só ficará disponível enquanto você navega.");
+      }
+  }, [items, ready]);
+  const count = items.reduce((n, i) => n + i.qty, 0);
+  const lines = items.map((i) => ({ ...i, p: findProduct(i.id)! }));
+  const pending = lines.filter((i) => i.p.price === null).length;
+  const total = lines.reduce((sum, i) => sum + (i.p.price ?? 0) * i.qty, 0);
+  const label =
+    pending && pending < lines.length
+      ? "Subtotal dos itens com preço confirmado"
+      : "Subtotal";
+  const amount = pending === lines.length ? "Valor a confirmar" : brl(total);
+  const message = [
+    "Olá! Vim pelo site FERG e gostaria de confirmar meu pedido.",
+    ...lines.map((i) =>
+      [
+        i.p.name,
+        i.color,
+        i.size && "Tam. " + i.size,
+        i.qty + " un.",
+        i.p.price === null ? "Preço a confirmar" : brl(i.p.price * i.qty),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    ),
+    label + " " + amount,
+    "Podem confirmar disponibilidade, frete e valor final?",
+  ].join("\n");
+  function close() {
+    show(false);
+    edit(undefined);
+    setUndo(undefined);
+  }
+  function add(i: Line) {
+    setItems((prev) => merge(prev, i));
+    setUndo(undefined);
+    show(true);
+  }
+  return (
+    <Context.Provider value={{ add, open: () => show(true), count }}>
+      {children}
+      {visible && (
+        <Modal label="Sua sacola" close={close}>
+          <div className="flex items-center justify-between p-4 border-b">
+            <h2 className="editorial text-3xl">Sua sacola ({count})</h2>
+            <button aria-label="Fechar sacola" onClick={close} className="icon">
+              <X />
+            </button>
+          </div>
+          <div className="flex-1 overflow-auto px-5 pb-5 min-h-0">
+            {warning && <p role="status">{warning}</p>}
+            {lines.map(({ p, ...line }) => {
+              const active = editing && original === key(line),
+                src = pictures(p, line.color)[0];
+              return (
+                <div key={key(line)} className="py-5 border-b">
+                  <div className="flex gap-4">
+                    <Link
+                      href={
+                        "/produto/" +
+                        p.id +
+                        "?cor=" +
+                        encodeURIComponent(line.color)
+                      }
+                      onClick={close}
+                      className="relative overflow-hidden shrink-0 w-[28%] max-w-[88px] h-[116px] bg-mist"
+                    >
+                      {src ? (
+                        <Image
+                          src={src}
+                          alt={alt(p, line.color, src)}
+                          fill
+                          sizes="88px"
+                          className={
+                            p.id === "faixa-cabelo-ferg" &&
+                            line.color === "Branco"
+                              ? "object-contain band"
+                              : "object-contain"
+                          }
+                        />
+                      ) : (
+                        "FERG"
+                      )}
+                    </Link>
+                    <div className="min-w-0">
+                      <h3 className="font-medium">{shortName(p)}</h3>
+                      <p className="text-sm my-2">
+                        {[line.color, line.size].filter(Boolean).join(" · ")}
+                      </p>
+                      <p>
+                        {p.price === null
+                          ? "Sob consulta"
+                          : brl(p.price * line.qty)}
+                      </p>
+                      <button
+                        className="underline text-sm min-h-11"
+                        onClick={() => {
+                          setOriginal(key(line));
+                          edit(active ? undefined : line);
+                        }}
+                      >
+                        {active ? "Cancelar" : "Editar opções"}
+                      </button>
+                    </div>
+                  </div>
+                  {active && editing && (
+                    <div className="flex flex-wrap gap-2 py-3">
+                      <select
+                        aria-label="Cor"
+                        className="p-2 bg-white border"
+                        value={editing.color}
+                        onChange={(e) =>
+                          edit({ ...editing, color: e.target.value })
+                        }
+                      >
+                        {p.colors.map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
+                      {!!p.sizes.length && (
+                        <select
+                          aria-label="Tamanho"
+                          className="p-2 bg-white border"
+                          value={editing.size}
+                          onChange={(e) =>
+                            edit({ ...editing, size: e.target.value })
+                          }
+                        >
+                          {p.sizes.map((s) => (
+                            <option key={s}>{s}</option>
+                          ))}
+                        </select>
+                      )}
+                      <button
+                        className="underline min-h-11"
+                        onClick={() => {
+                          setItems(
+                            merge(
+                              items.filter((x) => key(x) !== key(line)),
+                              editing,
+                            ),
+                          );
+                          edit(undefined);
+                        }}
+                      >
+                        Salvar
+                      </button>
+                    </div>
+                  )}
+                  <div className="flex justify-between mt-2">
+                    <Quantity
+                      name={p.name}
+                      value={line.qty}
+                      set={(qty) => {
+                        setItems(
+                          items.map((x) =>
+                            key(x) === key(line) ? { ...x, qty } : x,
+                          ),
+                        );
+                        edit(undefined);
+                      }}
+                    />
+                    <button
+                      className="icon"
+                      aria-label={"Remover " + p.name}
+                      onClick={() => {
+                        setUndo(line);
+                        edit(undefined);
+                        setItems(items.filter((x) => key(x) !== key(line)));
+                      }}
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
+                  {line.qty === 20 && (
+                    <small>Limite de 20 unidades por opção.</small>
+                  )}
+                </div>
+              );
+            })}
+            {undo && (
+              <button className="underline py-3" onClick={() => add(undo)}>
+                Desfazer remoção
+              </button>
+            )}
+            {!count && (
+              <p className="editorial text-3xl my-10">
+                Sua seleção começa aqui.
+              </p>
+            )}
+            <Link
+              href="/#colecao"
+              onClick={close}
+              className="block underline py-4"
+            >
+              {count ? "Continuar comprando" : "Explorar coleção"}
+            </Link>
+          </div>
+          {!!count && (
+            <div className="checkout">
+              <div
+                aria-live="polite"
+                className="flex justify-between gap-2 text-sm"
+              >
+                <span>{label}</span>
+                <b className="shrink-0">{amount}</b>
+              </div>
+              <p className="text-sm my-3">
+                {pending > 0 && pending + " com preço a confirmar. "}Confirmamos{" "}
+                <Link href="/entregas" onClick={close} className="underline">
+                  frete
+                </Link>
+                , disponibilidade e valor final pelo WhatsApp.{" "}
+                <Link href="/trocas" onClick={close} className="underline">
+                  Trocas
+                </Link>
+              </p>
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href={contact(message)}
+                className="cta"
+              >
+                Enviar pedido pelo WhatsApp
+              </a>
+            </div>
+          )}
+        </Modal>
+      )}
+    </Context.Provider>
+  );
 }

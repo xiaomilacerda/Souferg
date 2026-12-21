@@ -1,12 +1,82 @@
-import {notFound} from "next/navigation";
-import type {Metadata} from "next";
+import { shortName, description, pictures } from "@/lib/catalog";
+import { origin } from "@/lib/site";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import ProductPage from "@/components/product-page";
-import {products} from "@/lib/products";
-export function generateStaticParams(){return products.map(p=>({slug:p.id}))}
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
- const {slug}=await params;const p=products.find(x=>x.id===slug);
- return p?{title:`${p.name} | FERG`,description:p.description.slice(0,155),robots:{index:false,follow:false}}:{title:"Produto não encontrado | FERG"};
+import { products } from "@/lib/products";
+export function generateStaticParams() {
+  return products.map((p) => ({ slug: p.id }));
 }
-export default async function ProductRoute({params}:{params:Promise<{slug:string}>}){
- const {slug}=await params;const product=products.find(p=>p.id===slug);if(!product)notFound();return <ProductPage product={product}/>;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const p = products.find((x) => x.id === slug);
+  if (!p) return { title: "Produto não encontrado | FERG" };
+  const title = shortName(p) + " | FERG",
+    url = "/produto/" + p.id;
+  return {
+    title,
+    description: description(p).slice(0, 158),
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      url,
+      description: description(p),
+      images: [pictures(p)[0] || "/images/brand/ferg-campanha-hero.webp"],
+    },
+  };
+}
+export default async function ProductRoute({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const product = products.find((p) => p.id === slug);
+  if (!product) notFound();
+  const url = origin + "/produto/" + slug;
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        name: product.name,
+        description: description(product),
+        image: pictures(product).map((x) => origin + x),
+        url,
+        brand: { "@type": "Brand", name: "FERG" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Coleção",
+            item: origin + "/#colecao",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: shortName(product),
+            item: url,
+          },
+        ],
+      },
+    ],
+  };
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+        }}
+      />
+      <ProductPage key={product.id} product={product} />
+    </>
+  );
 }
