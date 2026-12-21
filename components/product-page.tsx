@@ -66,3 +66,4 @@ export default function ProductPage({product}:{product:Product}){
   </main>
   <CartDrawer cart={cart} open={open} onClose={()=>setOpen(false)}/>
  </div>;
+}
