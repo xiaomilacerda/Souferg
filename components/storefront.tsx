@@ -42,7 +42,8 @@ export default function Storefront(){
   <main>
    <section className="bg-mist" aria-label="Coleção FERG">
     <div className="mx-auto grid max-w-[1600px] lg:grid-cols-[38%_62%]">
-     <div className="flex flex-col justify-center px-6 py-14 sm:px-12 lg:py-24 lg:pl-[12%]">
+     <div className="relative isolate flex flex-col justify-center overflow-hidden px-6 py-14 sm:px-12 lg:py-24 lg:pl-[12%]">
+      <Image src="/images/brand/ferg-beija-flor-oficial.png" alt="" aria-hidden="true" width={560} height={560} className="pointer-events-none absolute -right-28 top-1/2 -z-10 h-[340px] w-[340px] -translate-y-1/2 object-contain opacity-[.075] sm:-right-32 sm:h-[460px] sm:w-[460px] lg:-right-36 lg:h-[550px] lg:w-[550px]"/>
       <p className="text-[11px] uppercase tracking-[.22em] text-blue">Nova essência · Coleção FERG</p>
       <h1 className="editorial mt-7 max-w-lg text-[clamp(3.3rem,5.1vw,6.2rem)] leading-[1.03]">Movimento com <em className="font-normal text-blue">consciência.</em></h1>
       <p className="mt-6 max-w-sm text-[15px] leading-7 text-ink/70">Seu movimento. Suas escolhas. Seu tempo.</p>
