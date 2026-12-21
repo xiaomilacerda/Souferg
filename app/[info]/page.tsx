@@ -1,3 +1,4 @@
+import { Measurements } from "@/components/measurements";
 import { pages } from "@/lib/pages";
 import { contact, social } from "@/lib/catalog";
 import { notFound } from "next/navigation";
@@ -30,7 +31,7 @@ export default async function Info({ params }: Props) {
   if (!p) notFound();
   const brand = info === "nossa-historia";
   return (
-    <main className="wrap section max-w-3xl">
+    <main className="wrap section max-w-3xl info">
       <Link className="eyebrow" href="/#colecao">
         ← Coleção FERG
       </Link>
@@ -45,23 +46,46 @@ export default async function Info({ params }: Props) {
           priority
         />
       )}
-      {p.blocks.map(([title, copy]) =>
-        info === "perguntas-frequentes" ? (
-          <details key={title}>
-            <summary>{title}</summary>
-            <p>{copy}</p>
-          </details>
-        ) : (
-          <section
-            key={title}
-            id={title === "Manifesto" ? "manifesto" : undefined}
-            className="border-t py-6"
-          >
-            <h2 className="editorial text-3xl mb-3">{title}</h2>
-            <p className="leading-7">{copy}</p>
-          </section>
-        ),
+      {info === "guia-de-medidas" ? (
+        <Measurements />
+      ) : (
+        p.blocks.map(([title, copy]) =>
+          info === "perguntas-frequentes" ? (
+            <details key={title}>
+              <summary>{title}</summary>
+              <p>{copy}</p>
+            </details>
+          ) : (
+            <section
+              key={title}
+              id={title === "Manifesto" ? "manifesto" : undefined}
+              className="border-t py-6"
+            >
+              <h2 className="editorial text-3xl mb-3">{title}</h2>
+              <p className="leading-7">{copy}</p>
+            </section>
+          ),
+        )
       )}
+      <nav
+        aria-label="Veja também"
+        className="flex flex-wrap gap-x-6 mt-5 text-sm"
+      >
+        {[
+          "guia-de-medidas",
+          "entregas",
+          "trocas",
+          "atendimento",
+          "cuidados",
+          "perguntas-frequentes",
+        ]
+          .filter((id) => id !== info)
+          .map((id) => (
+            <Link className="underline py-3" href={"/" + id} key={id}>
+              {pages[id].title}
+            </Link>
+          ))}
+      </nav>
       <div className="max-w-sm mt-7">
         {brand ? (
           <Link className="cta" href="/#colecao">

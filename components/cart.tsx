@@ -155,12 +155,43 @@ export function CartProvider({ children }: { children: ReactNode }) {
     label + " " + amount,
     "Podem confirmar disponibilidade, frete e valor final?",
   ].join("\n");
+  const duplicate =
+    editing &&
+    items.find((x) => key(x) !== original && key(x) === key(editing));
+  const exceeds = !!(editing && duplicate && duplicate.qty + editing.qty > 20);
+  const [notice, notify] = useState("");
+  function saveOptions() {
+    if (!editing || exceeds) return;
+    setItems(
+      merge(
+        items.filter((x) => key(x) !== original),
+        editing,
+      ),
+    );
+    notify(
+      "Opções salvas: " +
+        [editing.color, editing.size].filter(Boolean).join(" · "),
+    );
+    edit(undefined);
+  }
   function close() {
+    notify("");
     show(false);
     edit(undefined);
     setUndo(undefined);
   }
   function add(i: Line) {
+    const previous = items.find((x) => key(x) === key(i));
+    if (previous && previous.qty + i.qty > 20) {
+      notify(
+        "Não foi possível adicionar. Você já tem " +
+          previous.qty +
+          " desta opção. O limite é de 20 unidades.",
+      );
+      show(true);
+      return;
+    }
+    notify("");
     setItems((prev) => merge(prev, i));
     setUndo(undefined);
     show(true);
@@ -179,30 +210,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
           <div className="flex-1 overflow-auto px-5 pb-5 min-h-0">
             {warning && <p role="status">{warning}</p>}
             {lines.map(({ p, ...line }) => {
-              const active = editing && original === key(line),
-                src = pictures(p, line.color)[0];
+              const active = !!editing && original === key(line),
+                shown = active && editing ? editing : line,
+                src = pictures(p, shown.color)[0];
               return (
-                <div key={key(line)} className="py-5 border-b">
+                <div
+                  key={key(line)}
+                  className={
+                    active ? "py-4 px-2 bg-mist border-b" : "py-4 border-b"
+                  }
+                >
                   <div className="flex gap-4">
                     <Link
                       href={
                         "/produto/" +
                         p.id +
                         "?cor=" +
-                        encodeURIComponent(line.color)
+                        encodeURIComponent(shown.color)
                       }
                       onClick={close}
-                      className="relative overflow-hidden shrink-0 w-[28%] max-w-[88px] h-[116px] bg-mist"
+                      className="relative overflow-hidden shrink-0 w-[28%] max-w-[88px] aspect-[3/4] self-start bg-mist"
                     >
                       {src ? (
                         <Image
                           src={src}
-                          alt={alt(p, line.color, src)}
+                          alt={alt(p, shown.color, src)}
                           fill
                           sizes="88px"
                           className={
                             p.id === "faixa-cabelo-ferg" &&
-                            line.color === "Branco"
+                            shown.color === "Branco"
                               ? "object-contain band"
                               : "object-contain"
                           }
@@ -214,16 +251,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
                     <div className="min-w-0">
                       <h3 className="font-medium">{shortName(p)}</h3>
                       <p className="text-sm my-2">
-                        {[line.color, line.size].filter(Boolean).join(" · ")}
+                        {[shown.color, shown.size].filter(Boolean).join(" · ")}
                       </p>
                       <p>
                         {p.price === null
                           ? "Sob consulta"
                           : brl(p.price * line.qty)}
+                        {p.price !== null && line.qty > 1 && (
+                          <small className="block">
+                            {brl(p.price)} por unidade
+                          </small>
+                        )}
                       </p>
                       <button
+                        disabled={!!editing && !active}
                         className="underline text-sm min-h-11"
                         onClick={() => {
+                          notify("");
                           setOriginal(key(line));
                           edit(active ? undefined : line);
                         }}
@@ -236,7 +280,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
                     <div className="flex flex-wrap gap-2 py-3">
                       <select
                         aria-label="Cor"
-                        className="p-2 bg-white border"
+                        className="p-2 bg-white border min-h-11"
                         value={editing.color}
                         onChange={(e) =>
                           edit({ ...editing, color: e.target.value })
@@ -249,7 +293,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
                       {!!p.sizes.length && (
                         <select
                           aria-label="Tamanho"
-                          className="p-2 bg-white border"
+                          className="p-2 bg-white border min-h-11"
                           value={editing.size}
                           onChange={(e) =>
                             edit({ ...editing, size: e.target.value })
@@ -260,23 +304,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
                           ))}
                         </select>
                       )}
-                      <button
-                        className="underline min-h-11"
-                        onClick={() => {
-                          setItems(
-                            merge(
-                              items.filter((x) => key(x) !== key(line)),
-                              editing,
-                            ),
-                          );
-                          edit(undefined);
-                        }}
-                      >
-                        Salvar
-                      </button>
+                      {duplicate && (
+                        <p role="status" className="text-sm">
+                          {exceeds
+                            ? "Essa combinação ultrapassa 20 unidades. Escolha outra opção ou cancele para ajustar a quantidade."
+                            : "Ao salvar, as duas linhas serão reunidas em " +
+                              (editing.qty + duplicate.qty) +
+                              " unidades."}
+                        </p>
+                      )}
                     </div>
                   )}
-                  <div className="flex justify-between mt-2">
+                  <fieldset
+                    disabled={!!editing}
+                    className="flex justify-between mt-2 disabled:opacity-50"
+                  >
                     <Quantity
                       name={p.name}
                       value={line.qty}
@@ -293,6 +335,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
                       className="icon"
                       aria-label={"Remover " + p.name}
                       onClick={() => {
+                        notify("");
                         setUndo(line);
                         edit(undefined);
                         setItems(items.filter((x) => key(x) !== key(line)));
@@ -300,14 +343,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
                     >
                       <Trash2 size={18} />
                     </button>
-                  </div>
+                  </fieldset>
                   {line.qty === 20 && (
                     <small>Limite de 20 unidades por opção.</small>
                   )}
                 </div>
               );
             })}
-            {undo && (
+            {undo && !editing && (
               <button className="underline py-3" onClick={() => add(undo)}>
                 Desfazer remoção
               </button>
@@ -327,31 +370,69 @@ export function CartProvider({ children }: { children: ReactNode }) {
           </div>
           {!!count && (
             <div className="checkout">
-              <div
-                aria-live="polite"
-                className="flex justify-between gap-2 text-sm"
-              >
-                <span>{label}</span>
-                <b className="shrink-0">{amount}</b>
-              </div>
-              <p className="text-sm my-3">
-                {pending > 0 && pending + " com preço a confirmar. "}Confirmamos{" "}
-                <Link href="/entregas" onClick={close} className="underline">
-                  frete
-                </Link>
-                , disponibilidade e valor final pelo WhatsApp.{" "}
-                <Link href="/trocas" onClick={close} className="underline">
-                  Trocas
-                </Link>
+              <p role="status" className="text-sm mb-1">
+                {notice}
               </p>
-              <a
-                target="_blank"
-                rel="noopener noreferrer"
-                href={contact(message)}
-                className="cta"
-              >
-                Enviar pedido pelo WhatsApp
-              </a>
+              {editing ? (
+                <>
+                  <p className="text-sm mb-2">
+                    Editando {shortName(findProduct(editing.id)!)} ·{" "}
+                    {[editing.color, editing.size].filter(Boolean).join(" · ")}
+                  </p>
+                  <button
+                    className="cta"
+                    disabled={exceeds}
+                    onClick={saveOptions}
+                  >
+                    {duplicate && !exceeds
+                      ? "Salvar e reunir itens"
+                      : "Salvar alterações"}
+                  </button>
+                  <button
+                    className="w-full underline text-sm min-h-11"
+                    onClick={() => edit(undefined)}
+                  >
+                    Cancelar edição
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div
+                    aria-live="polite"
+                    className="flex justify-between gap-2 text-sm"
+                  >
+                    <span>{label}</span>
+                    <b className="shrink-0">{amount}</b>
+                  </div>
+                  <p className="text-sm my-2">
+                    {pending > 0 &&
+                      pending +
+                        (pending === 1
+                          ? " opção com preço a confirmar. "
+                          : " opções com preço a confirmar. ")}
+                    Confirmamos{" "}
+                    <Link
+                      href="/entregas"
+                      onClick={close}
+                      className="underline"
+                    >
+                      frete
+                    </Link>
+                    , disponibilidade e valor final pelo WhatsApp.{" "}
+                    <Link href="/trocas" onClick={close} className="underline">
+                      Trocas
+                    </Link>
+                  </p>
+                  <a
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={contact(message)}
+                    className="cta"
+                  >
+                    Revisar no WhatsApp
+                  </a>
+                </>
+              )}
             </div>
           )}
         </Modal>

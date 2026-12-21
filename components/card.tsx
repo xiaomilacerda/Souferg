@@ -2,33 +2,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/products";
-import {
-  shortName,
-  alt,
-  pictures,
-  primary,
-  swatches,
-  brl,
-} from "@/lib/catalog";
+import { shortName, alt, preview, primary, swatches, brl } from "@/lib/catalog";
 export function Card({
   p,
   color = primary(p),
-  featured = false,
 }: {
   p: Product;
   color?: string;
-  featured?: boolean;
 }) {
-  const [cover, next] = pictures(p, color);
+  const { cover, alternate: next } = preview(p, color);
   return (
-    <article className="min-w-0" id={featured ? undefined : "card-" + p.id}>
+    <article className="min-w-0" id={"card-" + p.id}>
       <Link
         href={"/produto/" + p.id + "?cor=" + encodeURIComponent(color)}
         className="group block"
         onClick={() => {
           try {
             if (location.pathname === "/") {
-              sessionStorage.setItem("ferg-last", featured ? "" : p.id);
+              sessionStorage.setItem("ferg-last", p.id);
               sessionStorage.setItem("ferg-return", location.search);
             }
           } catch {}
@@ -40,7 +31,7 @@ export function Card({
               <Image
                 fill
                 src={cover}
-                sizes="(max-width:767px) 46vw,(max-width:1023px) 31vw, (max-width:1440px) 23vw,318px"
+                sizes="(max-width:767px) 46vw,(max-width:1100px) 31vw, (max-width:1440px) 23vw,318px"
                 alt={alt(p, color, cover)}
                 className={
                   color === "Branco" && p.id === "faixa-cabelo-ferg"
@@ -53,7 +44,7 @@ export function Card({
                   src={next}
                   alt=""
                   fill
-                  sizes="(max-width:767px) 1px, 32vw"
+                  sizes="(max-width:767px) 1px, (max-width:1100px) 31vw, (max-width:1440px) 23vw, 318px"
                   className="alternate object-contain"
                 />
               )}
@@ -74,7 +65,7 @@ export function Card({
         <h3 className="mt-4 min-h-[2.7em] leading-[1.35] text-[15px] font-medium md:text-base">
           {shortName(p)}
         </h3>
-        <p className="mt-1 text-[15px]">
+        <p className="mt-1 font-medium text-base">
           {p.price === null ? "Sob consulta" : brl(p.price)}
         </p>
         <div className="flex gap-2 items-center mt-3">
@@ -88,7 +79,7 @@ export function Card({
               style={{ background: swatches[c] }}
             />
           ))}
-          <small className="text-xs">
+          <small className="text-[13px]">
             {p.colors.length > 1 ? p.colors.length + " cores" : color}
           </small>
         </div>

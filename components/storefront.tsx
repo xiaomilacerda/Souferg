@@ -4,14 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { Search, ArrowRight, Ruler, Truck, RefreshCcw } from "lucide-react";
 import { categories, products } from "@/lib/products";
-import { primary, description } from "@/lib/catalog";
 import { Card } from "./card";
-const normalize = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
+import { brl } from "@/lib/catalog";
+import { searchProducts } from "@/lib/search";
 export default function Storefront() {
   const [query, q] = useState(""),
     [filter, f] = useState("Todos");
@@ -36,6 +31,12 @@ export default function Storefront() {
       q(u.searchParams.get("busca") || "");
     };
     read();
+    const navigate = () => {
+      if (location.hash === "#selecao") location.replace("#colecao");
+      if (location.hash === "#busca") document.getElementById("busca")?.focus();
+    };
+    navigate();
+    window.addEventListener("hashchange", navigate);
     window.addEventListener("popstate", read);
     try {
       const last = sessionStorage.getItem("ferg-last");
@@ -53,16 +54,16 @@ export default function Storefront() {
           });
       }
     } catch {}
-    return () => window.removeEventListener("popstate", read);
+    return () => {
+      window.removeEventListener("popstate", read);
+      window.removeEventListener("hashchange", navigate);
+    };
   }, []);
-  const term = normalize(query);
-  const shown = products.filter(
-    (p) =>
-      (filter === "Todos" || filter === p.category) &&
-      normalize(
-        [p.name, p.category, description(p), ...p.colors].join(" "),
-      ).includes(term),
-  );
+  const shown = searchProducts(products, query, filter);
+  const clear = () => {
+    change("Todos", "");
+    document.getElementById("busca")?.focus();
+  };
   return (
     <main>
       <section className="hero bg-mist">
@@ -110,20 +111,6 @@ export default function Storefront() {
           Trocas
         </Link>
       </div>
-      <section className="wrap section" id="selecao">
-        <p className="eyebrow">Seleção FERG</p>
-        <h2 className="title">Para o seu ritmo</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8 lg:gap-6">
-          {[
-            "camiseta-recortes",
-            "short-saia",
-            "jaqueta-feminina",
-            "bermuda-feminina",
-          ].map((id) => (
-            <Card featured key={id} p={products.find((p) => p.id === id)!} />
-          ))}
-        </div>
-      </section>
       <section id="colecao" className="wrap section border-t border-black/10">
         <div className="flex flex-wrap justify-between items-center gap-5">
           <h2 className="title !mb-0">A coleção</h2>
@@ -131,6 +118,7 @@ export default function Storefront() {
             <Search size={19} />
             <input
               id="busca"
+              autoComplete="off"
               type="search"
               className="min-w-0 w-full bg-transparent py-3"
               aria-label="Buscar produtos"
@@ -156,58 +144,31 @@ export default function Storefront() {
           <div className="text-sm flex gap-4 items-center" aria-live="polite">
             {shown.length} {shown.length === 1 ? "peça" : "peças"}
             {(filter !== "Todos" || query) && (
-              <button
-                onClick={() => change("Todos", "")}
-                className="underline min-h-11"
-              >
+              <button onClick={clear} className="underline min-h-11">
                 Limpar
               </button>
             )}
           </div>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-10 mt-7">
-          {shown.map((p) => (
-            <Card
-              key={p.id}
-              p={p}
-              color={
-                (term && p.colors.find((c) => normalize(c).includes(term))) ||
-                primary(p)
-              }
-            />
+        <div className="grid grid-cols-2 md:grid-cols-3 min-[1101px]:grid-cols-4 gap-x-3 md:gap-x-5 xl:gap-x-6 gap-y-7 md:gap-y-9 mt-7">
+          {shown.map(({ p, color }) => (
+            <Card key={p.id} p={p} color={color} />
           ))}
         </div>
         {!shown.length && (
           <p className="py-10">
-            Nenhuma peça encontrada. Tente outra cor ou limpe os filtros.
+            Não encontramos essa combinação. Tente só o nome da peça ou veja
+            todas as cores.
+            <br />
+            <button className="action" onClick={clear}>
+              Limpar filtros
+            </button>
           </p>
         )}
       </section>
-      <section className="look">
-        <div className="relative aspect-[4/5]">
-          <Image
-            src={products.find((p) => p.id === "short-saia")!.images[0]}
-            alt="Top e short saia verde oliva"
-            fill
-            sizes="(max-width:767px) 100vw, 40vw"
-            className="object-contain"
-          />
-        </div>
-        <div className="p-8 md:p-14">
-          <p className="eyebrow">Complete seu look</p>
-          <h2 className="title">Em verde oliva</h2>
-          <Link className="action" href="/produto/top-alcas-finas">
-            Top de alças finas <ArrowRight />
-          </Link>
-          <br />
-          <Link className="action" href="/produto/short-saia">
-            Short saia <ArrowRight />
-          </Link>
-          <p className="text-sm mt-6">Peças vendidas separadamente.</p>
-        </div>
-      </section>
+      <OliveLook />
       <section
-        className="bg-blue text-white text-center py-20 px-5"
+        className="bg-blue text-white text-center py-10 md:py-16 px-5"
         id="manifesto"
       >
         <Image
@@ -217,11 +178,52 @@ export default function Storefront() {
           alt=""
           className="brightness-0 invert mx-auto"
         />
-        <h2 className="title">Movimento com consciência.</h2>
+        <h2 className="title">Seu movimento. Suas escolhas. Seu tempo.</h2>
         <Link className="action text-ink bg-mist px-5" href="/nossa-historia">
           Conheça a FERG <ArrowRight />
         </Link>
       </section>
     </main>
+  );
+}
+
+function OliveLook() {
+  const pieces = products.filter(
+    (p) =>
+      p.colors.includes("Verde oliva") &&
+      ["short-saia", "top-alcas-finas"].includes(p.id),
+  );
+  return (
+    <section className="look" aria-label="Look verde oliva">
+      <div className="relative aspect-[2/3]">
+        <Image
+          src={products.find((p) => p.id === "short-saia")!.images[0]}
+          alt="Top de alças e short saia em verde oliva"
+          fill
+          sizes="(max-width:767px) 100vw, 480px"
+          className="object-contain"
+        />
+      </div>
+      <div className="px-6 py-9 md:p-10">
+        <p className="eyebrow">Em verde oliva</p>
+        <h2 className="title">Complete seu look</h2>
+        {pieces.map((p) => (
+          <Link
+            key={p.id}
+            className="flex items-center justify-between gap-2 py-4 border-t border-black/20"
+            href={"/produto/" + p.id + "?cor=Verde%20oliva"}
+          >
+            <span>
+              {p.id === "short-saia" ? "Short saia" : "Top de alças finas"}
+              <small className="block mt-1 text-sm">
+                {p.price === null ? "Consultar valor" : brl(p.price)}
+              </small>
+            </span>
+            <ArrowRight size={19} />
+          </Link>
+        ))}
+        <p className="text-sm mt-4">Peças vendidas separadamente.</p>
+      </div>
+    </section>
   );
 }

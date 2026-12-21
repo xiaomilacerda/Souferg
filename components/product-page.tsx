@@ -16,9 +16,17 @@ import {
 } from "@/lib/catalog";
 import { Quantity, useCart } from "./cart";
 import { ProductGallery } from "./gallery";
+import { Modal } from "./modal";
+import { Measurements } from "./measurements";
 import { Card } from "./card";
-export default function ProductPage({ product: p }: { product: Product }) {
-  const [color, setColor] = useState(primary(p)),
+export default function ProductPage({
+  product: p,
+  initialColor,
+}: {
+  product: Product;
+  initialColor: string;
+}) {
+  const [color, setColor] = useState(initialColor),
     [active, setActive] = useState(0),
     [size, setSize] = useState(""),
     [qty, quantity] = useState(1),
@@ -28,19 +36,37 @@ export default function ProductPage({ product: p }: { product: Product }) {
   const photos = pictures(p, color);
   const [quick, showQuick] = useState(false);
   useEffect(() => {
-    const button = document.getElementById("add");
-    if (!button) return;
-    const listener = () =>
-      showQuick(button.getBoundingClientRect().top > window.innerHeight);
+    const options = document.getElementById("opcoes");
+    if (!options) return;
+    const viewport = window.visualViewport;
+    const listener = () => {
+      const available = viewport?.height ?? window.innerHeight;
+      const start = options.getBoundingClientRect().top;
+      // Em telas baixas o atalho ocupa sua própria linha acima da galeria.
+      // Nos demais casos só flutua se houver espaço depois das miniaturas.
+      showQuick(
+        window.innerHeight <= 740 ||
+          (start > available - 125 &&
+            start <= available - 92 &&
+            window.scrollY < 12),
+      );
+    };
     listener();
     window.addEventListener("scroll", listener, { passive: true });
     window.addEventListener("resize", listener);
+    viewport?.addEventListener("resize", listener);
     return () => {
       window.removeEventListener("scroll", listener);
       window.removeEventListener("resize", listener);
+      viewport?.removeEventListener("resize", listener);
     };
   }, [color]);
+  const [guide, setGuide] = useState(false);
   useEffect(() => {
+    try {
+      const previous = sessionStorage.getItem("ferg-size-" + p.id);
+      if (previous && p.sizes.includes(previous)) setSize(previous);
+    } catch {}
     const sync = () => {
       const c = new URL(location.href).searchParams.get("cor");
       setColor(c && p.colors.includes(c) ? c : primary(p));
@@ -80,12 +106,43 @@ export default function ProductPage({ product: p }: { product: Product }) {
       </Link>
       <div className="product">
         <div className="intro">
-          <p className="eyebrow">{p.category}</p>
+          <p className="eyebrow">
+            <Link className="hidden md:inline" href="/#colecao">
+              Coleção /{" "}
+            </Link>
+            <Link
+              href={
+                "/?categoria=" + encodeURIComponent(p.category) + "#colecao"
+              }
+            >
+              {p.category}
+            </Link>
+          </p>
           <h1 className="title !mb-3">{shortName(p)}</h1>
           <p className="text-lg mb-5">
             {p.price === null ? "Valor sob consulta" : brl(p.price)}
           </p>
         </div>
+        {quick && (
+          <div className="quick md:hidden">
+            <button
+              className="cta"
+              onClick={() => {
+                const first = document.querySelector<HTMLButtonElement>(
+                  p.sizes.length && !size
+                    ? "#tamanhos .choice"
+                    : ".details .choice",
+                );
+                first?.focus({ preventScroll: true });
+                document
+                  .getElementById("opcoes")
+                  ?.scrollIntoView({ block: "start" });
+              }}
+            >
+              {p.sizes.length && !size ? "Escolher tamanho" : "Escolher opções"}
+            </button>
+          </div>
+        )}
         <div className="photos min-w-0">
           <ProductGallery
             key={p.id + color}
@@ -96,7 +153,7 @@ export default function ProductPage({ product: p }: { product: Product }) {
             setActive={setActive}
           />
         </div>
-        <div className="details">
+        <div className="details" id="opcoes">
           <fieldset>
             <legend className="text-sm">
               Cor · <b>{color}</b>
@@ -127,18 +184,61 @@ export default function ProductPage({ product: p }: { product: Product }) {
                     key={s}
                     onClick={() => {
                       setSize(s);
+                      try {
+                        sessionStorage.setItem("ferg-size-" + p.id, s);
+                      } catch {}
                       setError(false);
                     }}
                   >
                     {s}
                   </button>
                 ))}
-                <Link
+                <button
+                  type="button"
                   className="text-sm underline ml-auto py-3"
-                  href="/guia-de-medidas"
+                  onClick={() => setGuide(true)}
                 >
                   Guia de medidas
-                </Link>
+                </button>
+                {guide && (
+                  <Modal label="Guia de medidas" close={() => setGuide(false)}>
+                    <div className="flex justify-between items-center px-5 py-3 border-b">
+                      <h2 className="editorial text-3xl">Guia de medidas</h2>
+                      <button
+                        className="min-h-11 underline"
+                        onClick={() => setGuide(false)}
+                      >
+                        Fechar
+                      </button>
+                    </div>
+                    <div className="overflow-y-auto p-5">
+                      <p className="mb-4">
+                        Use uma fita métrica paralela ao chão, sem apertar.
+                      </p>
+                      <Measurements />
+                      <a
+                        className="cta mt-5"
+                        href={contact(
+                          "Olá! Pode me orientar sobre o tamanho de " +
+                            p.name +
+                            " · " +
+                            color +
+                            "?",
+                        )}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Consultar medidas da peça
+                      </a>
+                      <button
+                        className="min-h-11 underline w-full mt-3"
+                        onClick={() => setGuide(false)}
+                      >
+                        Voltar à peça
+                      </button>
+                    </div>
+                  </Modal>
+                )}
               </div>
               {error && (
                 <p role="alert" className="mt-2 text-red-800">
@@ -153,27 +253,10 @@ export default function ProductPage({ product: p }: { product: Product }) {
           </div>
           <p className="text-sm my-4">
             {qty === 20 && "Limite de 20 unidades por opção. "}
-            {!p.available && "Disponibilidade a confirmar com a equipe FERG."}
+            {!p.available && "Estoque a confirmar com a FERG."}
           </p>
-          {quick && (
-            <div className="md:hidden fixed bottom-0 inset-x-0 bg-[#fcfbf8] border-t z-20 px-4 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
-              <button
-                className="cta"
-                onClick={() => {
-                  const first =
-                    document.querySelector<HTMLButtonElement>(
-                      ".details .choice",
-                    );
-                  first?.focus({ preventScroll: true });
-                  first?.scrollIntoView({ block: "center" });
-                }}
-              >
-                Escolher opções
-              </button>
-            </div>
-          )}
           <button id="add" className="cta" onClick={submit}>
-            Adicionar à sacola
+            {p.price === null ? "Adicionar à consulta" : "Adicionar à sacola"}
           </button>
           <a
             className="cta secondary mt-3"
@@ -225,10 +308,16 @@ export default function ProductPage({ product: p }: { product: Product }) {
         </div>
       </div>
       <section className="mt-16 border-t pt-8">
-        <h2 className="title">Combine com</h2>
-        <div className="grid grid-cols-2 gap-4 max-w-2xl">
+        <h2 className="title text-center">Combine com</h2>
+        <div className="grid grid-cols-2 gap-4 max-w-2xl mx-auto">
           {suggestion.map((id) => (
-            <Card key={id} p={findProduct(id)!} />
+            <Card
+              key={id}
+              p={findProduct(id)!}
+              color={
+                findProduct(id)!.colors.includes(color) ? color : undefined
+              }
+            />
           ))}
         </div>
       </section>

@@ -22,13 +22,13 @@ const order: Record<string, Record<string, number[]>> = {
   "camiseta-recortes": { Branco: [4, 6, 5, 7, 8], Bege: [1, 2, 3] },
   "colete-acqua-block": { Bege: [1, 4, 3, 2] },
   "camiseta-alongada-preta": { Preto: [3, 4, 1, 2] },
-  "short-saia": { "Verde oliva": [1, 2, 3, 4] },
+  "short-saia": { "Verde oliva": [1, 2, 4, 3] },
   "conjunto-top-legging": {
     "Cinza-lavanda": [1, 3, 2],
     "Azul-marinho": [4],
     Preto: [6, 5],
   },
-  "legging-feminina": { "Cinza-lavanda": [3, 4, 5], Preto: [1, 2] },
+  "legging-feminina": { "Cinza-lavanda": [3, 4, 5], Preto: [2, 1] },
   "jaqueta-feminina": { Preto: [2, 4, 3, 1] },
   "top-alcas-finas": {
     "Verde oliva": [1, 2],
@@ -36,7 +36,7 @@ const order: Record<string, Record<string, number[]>> = {
     "Azul claro": [6, 5],
   },
   "short-breeze": { Branco: [2, 3, 4, 1, 5] },
-  "bermuda-feminina": { "Azul claro": [1, 2, 3, 4] },
+  "bermuda-feminina": { "Azul claro": [3, 2, 1, 4] },
 };
 export const primary = (p: Product) =>
   Object.keys(order[p.id] || {})[0] || p.colors[0];
@@ -51,7 +51,7 @@ const views: Record<string, string[]> = {
     "barra",
     "frente",
     "costas",
-    "perfil",
+    "costas em três quartos",
     "frente com short",
     "costas com short",
   ],
@@ -89,8 +89,18 @@ const views: Record<string, string[]> = {
     "costas",
     "costas com camiseta",
   ],
-  "bermuda-feminina": ["frente", "costas", "perfil", "vista inteira"],
-  "bone-ferg": ["frente com beija-flor bordado", "perfil e aba", "aba curva", "detalhe do beija-flor"],
+  "bermuda-feminina": [
+    "frente em três quartos",
+    "costas",
+    "frente",
+    "vista inteira",
+  ],
+  "bone-ferg": [
+    "frente com beija-flor bordado",
+    "perfil e aba",
+    "aba curva",
+    "detalhe do beija-flor",
+  ],
   "faixa-cabelo-ferg": ["detalhe da faixa", "faixa em uso"],
 };
 export const alt = (p: Product, c: string, src: string) =>
@@ -100,7 +110,28 @@ export const alt = (p: Product, c: string, src: string) =>
 export const findProduct = (id: string) => products.find((p) => p.id === id);
 export const description = (p: Product) =>
   p.description.split(/ Consulte| Outras peças/)[0];
+// A segunda foto só substitui a capa se tiver ângulo e proporção compatíveis.
+export function preview(p: Product, color: string) {
+  const [cover, next] = pictures(p, color);
+  const hover =
+    [
+      "camiseta-recortes",
+      "colete-acqua-block",
+      "camiseta-alongada-preta",
+      "short-saia",
+      "jaqueta-feminina",
+      "short-breeze",
+      "bermuda-feminina",
+    ].includes(p.id) ||
+    (p.id === "legging-feminina" && color === "Cinza-lavanda") ||
+    (p.id === "bone-ferg" && color === "Branco");
+  return { cover, alternate: hover ? next : undefined };
+}
 export const related: Record<string, string[]> = {
+  "camiseta-alongada-preta": ["legging-feminina", "bone-ferg"],
+  "jaqueta-feminina": ["conjunto-top-legging", "legging-feminina"],
+  "bone-ferg": ["jaqueta-feminina", "top-alcas-finas"],
+  "faixa-cabelo-ferg": ["top-alcas-finas", "bermuda-feminina"],
   "short-saia": ["top-alcas-finas", "camiseta-recortes"],
   "top-alcas-finas": ["short-saia", "bermuda-feminina"],
   "camiseta-recortes": ["short-breeze", "short-saia"],

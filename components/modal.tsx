@@ -21,7 +21,7 @@ export function Modal({
     return () => {
       el.close();
       document.body.style.overflow = overflow;
-      if (previous instanceof HTMLElement)
+      if (previous instanceof HTMLElement && previous.isConnected)
         previous.focus({ preventScroll: true });
     };
   }, []);

@@ -52,7 +52,7 @@ export const pages: Record<string, Info> = {
     blocks: [
       [
         "Como consultar",
-        "Adicione as peças à sacola e toque em “Enviar pedido pelo WhatsApp”. Na conversa, informe seu CEP para verificar as opções de entrega e o prazo estimado.",
+        "Adicione as peças à sacola e toque em “Revisar no WhatsApp”. Na conversa, informe seu CEP para verificar as opções de entrega e o prazo estimado.",
       ],
       [
         "Antes de pagar",
@@ -150,7 +150,7 @@ export const pages: Record<string, Info> = {
     blocks: [
       [
         "Dados no navegador",
-        "Para recuperar sua sacola, o site grava neste navegador os identificadores das peças, tamanhos, cores e quantidades. A navegação também pode guardar a última peça visitada durante a sessão. Remova os itens ou limpe os dados do site para apagar essas informações.",
+        "Para recuperar sua sacola, o site grava neste navegador os identificadores das peças, tamanhos, cores e quantidades. Durante a sessão, o site também pode lembrar a última peça visitada e o tamanho escolhido por peça. Remova os itens ou limpe os dados do site para apagar essas informações.",
       ],
       [
         "Conversa pelo WhatsApp",

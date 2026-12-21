@@ -3,13 +3,13 @@ import { useState } from "react";
 import { Menu, X, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { social } from "@/lib/catalog";
+import { contact, social } from "@/lib/catalog";
 import { BagButton } from "./cart";
 import { Modal } from "./modal";
 const links = [
   [
     ["Coleção", "/#colecao"],
-    ["Seleção FERG", "/#selecao"],
+    ["Buscar peça", "/#busca"],
     ["Guia de medidas", "/guia-de-medidas"],
     ["Cuidados", "/cuidados"],
   ],
@@ -26,24 +26,47 @@ const links = [
     ["Termos de uso", "/termos"],
   ],
 ];
+function focusSearch() {
+  if (location.pathname === "/")
+    requestAnimationFrame(() => {
+      const field = document.getElementById("busca");
+      field?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: "center" });
+    });
+}
 function Groups({ close }: { close?: () => void }) {
   return (
     <>
-      {links.map((group, i) => (
-        <div key={i}>
-          <h3 className="eyebrow mb-3">{["Comprar", "Ajuda", "FERG"][i]}</h3>
-          {group.map(([name, url]) => (
-            <Link
-              className="block py-2 text-sm hover:underline"
-              key={name}
-              href={url}
-              onClick={close}
-            >
-              {name}
-            </Link>
-          ))}
-        </div>
-      ))}
+      {links.map((group, i) => {
+        const title = ["Comprar", "Ajuda", "FERG"][i];
+        const entries = group.map(([name, url]) => (
+          <Link
+            className="block py-2 text-sm hover:underline"
+            key={name}
+            href={url}
+            onClick={() => {
+              close?.();
+              if (url === "/#busca") focusSearch();
+            }}
+          >
+            {name}
+          </Link>
+        ));
+        return (
+          <div key={title}>
+            <div className={close && i === 0 ? "" : "hidden md:block"}>
+              <h3 className="eyebrow mb-3">{title}</h3>
+              {entries}
+            </div>
+            {(!close || i !== 0) && (
+              <details className="md:hidden">
+                <summary className="eyebrow">{title}</summary>
+                {entries}
+              </details>
+            )}
+          </div>
+        );
+      })}
     </>
   );
 }
@@ -65,7 +88,7 @@ export function SiteHeader() {
           <Link href="/nossa-historia">A marca</Link>
           <Link href="/atendimento">Atendimento</Link>
         </nav>
-        <Link href="/" className="flex gap-1 items-center">
+        <Link href="/" className="signature flex gap-1 items-center">
           <Image
             src="/images/brand/ferg-beija-flor-oficial.png"
             width={32}
@@ -77,6 +100,7 @@ export function SiteHeader() {
         <div className="justify-self-end flex items-center gap-3">
           <Link
             href="/#busca"
+            onClick={focusSearch}
             className="hidden sm:flex min-h-11 min-w-11 justify-center items-center"
             aria-label="Pesquisar"
           >
@@ -105,18 +129,36 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="bg-mist">
-      <div className="wrap grid grid-cols-2 md:grid-cols-4 gap-8 py-14">
+      <div className="wrap grid md:grid-cols-4 md:gap-8 py-10 md:py-12">
         <div>
-          <Image src="/ferg-logo.svg" width={112} height={34} alt="FERG" />
+          <Link href="/" className="inline-flex items-center gap-1">
+            <Image
+              src="/images/brand/ferg-beija-flor-oficial.png"
+              alt=""
+              width={28}
+              height={28}
+            />
+            <Image src="/ferg-logo.svg" width={112} height={34} alt="FERG" />
+          </Link>
           <a
-            className="block text-sm mt-5 underline"
+            href={contact("Olá! Preciso de ajuda com a loja FERG.")}
+            target="_blank"
+            rel="noreferrer"
+            className="block underline mt-4 py-2 text-sm"
+          >
+            Falar pelo WhatsApp
+          </a>
+          <a
+            className="block text-sm py-2 underline"
             href={social}
             target="_blank"
             rel="noreferrer"
           >
             Instagram
           </a>
-          <small>© {new Date().getFullYear()} FERG</small>
+          <small className="block my-4">
+            © {new Date().getFullYear()} FERG
+          </small>
         </div>
         <Groups />
       </div>

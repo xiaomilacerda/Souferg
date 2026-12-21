@@ -30,6 +30,30 @@ export function ProductGallery({
   const [lightbox, setLightbox] = useState(false),
     [zoom, setZoom] = useState(1),
     [offset, setOffset] = useState({ x: 0, y: 0 });
+  const stage = useRef<HTMLDivElement>(null);
+  const dragged = useRef(false);
+  function constrain(x: number, y: number, z = zoom) {
+    const box = stage.current,
+      img = box?.querySelector("img");
+    if (!box || !img?.naturalWidth) return { x: 0, y: 0 };
+    const { clientWidth: w, clientHeight: h } = box;
+    const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight) * z;
+    const limit = (value: number, overflow: number) =>
+      Math.sign(value) * Math.min(Math.abs(value), Math.max(0, overflow / 2));
+    return {
+      x: limit(x, img.naturalWidth * scale - w),
+      y: limit(y, img.naturalHeight * scale - h),
+    };
+  }
+  useEffect(() => {
+    if (!lightbox) return;
+    const resetPosition = () => setOffset({ x: 0, y: 0 });
+    window.addEventListener("resize", resetPosition);
+    return () => window.removeEventListener("resize", resetPosition);
+  }, [lightbox]);
+  useEffect(() => {
+    setOffset((o) => constrain(o.x, o.y, zoom));
+  }, [zoom]);
   const touch = useRef<{
     distance: number;
     x: number;
@@ -68,6 +92,7 @@ export function ProductGallery({
     };
   }, [lightbox, active]);
   const onStart = (e: React.TouchEvent) => {
+    dragged.current = e.touches.length > 1;
     if (e.touches.length === 2) {
       const a = e.touches[0],
         b = e.touches[1];
@@ -90,6 +115,7 @@ export function ProductGallery({
   };
   const onMove = (e: React.TouchEvent) => {
     if (!touch.current) return;
+    dragged.current = true;
     if (e.touches.length === 2 && touch.current.distance) {
       const a = e.touches[0],
         b = e.touches[1];
@@ -105,18 +131,12 @@ export function ProductGallery({
         ),
       );
     } else if (e.touches.length === 1 && zoom > 1) {
-      const bound = (v: number, size: number) =>
-        Math.sign(v) * Math.min(Math.abs(v), size * (zoom - 1) * 0.45);
-      setOffset({
-        x: bound(
+      setOffset(
+        constrain(
           touch.current.x + e.touches[0].clientX - touch.current.startX,
-          e.currentTarget.clientWidth,
-        ),
-        y: bound(
           touch.current.y + e.touches[0].clientY - touch.current.startY,
-          e.currentTarget.clientHeight,
         ),
-      });
+      );
     }
   };
   const onEnd = (e: React.TouchEvent) => {
@@ -162,7 +182,7 @@ export function ProductGallery({
             fill
             sizes="(max-width: 768px) 100vw, 56vw"
             priority
-            className="object-contain transition-transform duration-300 group-hover:scale-[1.015]"
+            className="object-contain"
           />
           <span className="absolute bottom-4 right-4 flex h-11 items-center gap-2 bg-white/95 px-4 text-xs shadow-sm">
             <Maximize2 size={15} /> Ampliar
@@ -225,8 +245,11 @@ export function ProductGallery({
           label={`Ampliação das fotos de ${product.name}`}
         >
           <div className="flex min-h-[60px] items-center justify-between border-b border-ink/10 px-5">
-            <span className="max-w-[65vw] truncate text-xs uppercase tracking-widest">
-              {product.name} · {active + 1}/{pictures.length}
+            <span
+              aria-live="polite"
+              className="max-w-[65vw] truncate text-xs uppercase tracking-widest"
+            >
+              {color} · {product.name} · {active + 1}/{pictures.length}
             </span>
             <button
               aria-label="Fechar ampliação"
@@ -237,10 +260,12 @@ export function ProductGallery({
             </button>
           </div>
           <div
+            ref={stage}
             className="relative min-h-0 flex-1 overflow-hidden"
             onTouchStart={onStart}
             onTouchMove={onMove}
             onPointerDown={(e) => {
+              dragged.current = false;
               if (e.pointerType === "mouse" && zoom > 1)
                 e.currentTarget.setPointerCapture(e.pointerId);
             }}
@@ -251,12 +276,8 @@ export function ProductGallery({
                 !e.currentTarget.hasPointerCapture(e.pointerId)
               )
                 return;
-              const bound = (v: number, size: number) =>
-                Math.sign(v) * Math.min(Math.abs(v), size * (zoom - 1) * 0.45);
-              setOffset({
-                x: bound(offset.x + e.movementX, e.currentTarget.clientWidth),
-                y: bound(offset.y + e.movementY, e.currentTarget.clientHeight),
-              });
+              dragged.current = true;
+              setOffset((o) => constrain(o.x + e.movementX, o.y + e.movementY));
             }}
             onTouchEnd={onEnd}
             style={{
@@ -268,11 +289,23 @@ export function ProductGallery({
               className="relative h-full w-full"
               style={{
                 transform: `translate(${offset.x}px,${offset.y}px) scale(${zoom})`,
-                transition: touch.current ? "none" : "transform .2s ease",
+                transition:
+                  touch.current || dragged.current
+                    ? "none"
+                    : "transform .2s ease",
               }}
-              onDoubleClick={() => {
-                setZoom(zoom === 1 ? 2.5 : 1);
-                setOffset({ x: 0, y: 0 });
+              onClick={(e) => {
+                if (dragged.current || e.detail > 1) return;
+                const r = stage.current!.getBoundingClientRect();
+                const z = zoom === 1 ? 2.5 : 1;
+                setZoom(z);
+                setOffset(
+                  constrain(
+                    (r.left + r.width / 2 - e.clientX) * (z - 1),
+                    (r.top + r.height / 2 - e.clientY) * (z - 1),
+                    z,
+                  ),
+                );
               }}
             >
               <Image
@@ -280,7 +313,7 @@ export function ProductGallery({
                 alt={alt(product, color, pictures[active])}
                 fill
                 sizes="100vw"
-                quality={90}
+                unoptimized
                 draggable={false}
                 className="object-contain"
                 priority
