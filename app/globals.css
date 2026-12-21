@@ -537,10 +537,50 @@ summary + p {
 html {
   scroll-padding-top: 84px;
 }
-.measure td,
-.measure th {
-  padding: 10px;
+.measure {
+  container-type: inline-size;
+  min-width: 0;
+}
+.measure table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.measure caption {
+  text-align: left;
+  font: 400 30px/1.18 var(--font-ferg-editorial), Georgia, serif;
+  margin-bottom: 14px;
+}
+.measure caption span {
+  font: 500 14px var(--font-ferg-sans), sans-serif;
+  color: var(--deep);
+}
+.measure th, .measure td {
+  padding: 12px 7px;
+  text-align: center;
   border-bottom: 1px solid #deded9;
+  line-height: 1.35;
+}
+.measure td { white-space: nowrap; }
+.measure th { font-weight: 600; }
+.measure thead {
+  background: var(--deep);
+  color: white;
+  font-size: 14px;
+}
+.measure tbody th { background: var(--ferg-sand); }
+.measure tbody tr:hover { background: #edf1f6; }
+.measure .height-col { display: none; }
+.measure .height-table { margin-top: 24px; }
+@container (min-width: 540px) {
+  .measure .height-col { display: table-cell; width: 21%; }
+  .measure .height-table { display: none; }
+}
+@container (max-width: 359px) {
+  .measure table { font-size: 14px; }
+  .measure thead { font-size: 13px; }
+  .measure th, .measure td { padding: 11px 3px; }
 }
 .info p {
   max-width: 68ch;

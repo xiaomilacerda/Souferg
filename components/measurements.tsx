@@ -1,32 +1,64 @@
 import { pages } from "@/lib/pages";
-const rows = [
-  ["Tops, camisetas e jaquetas", "Busto e cintura"],
-  ["Shorts, bermudas e leggings", "Cintura e quadril"],
-  ["Conjuntos", "Busto, cintura e quadril"],
+
+// Referência corporal feminina da Ave Têxtil em cm, independente do estoque.
+const sizes = [
+  { name: "P", bust: "82–86", waist: "66–70", hip: "88–92", upper: 40, lower: 100 },
+  { name: "M", bust: "90–94", waist: "74–78", hip: "96–100", upper: 42, lower: 102 },
+  { name: "G", bust: "98–102", waist: "82–86", hip: "104–108", upper: 44, lower: 104 },
+  { name: "GG", bust: "106–110", waist: "90–94", hip: "112–116", upper: 46, lower: 106 },
 ];
+
 export function Measurements() {
   const guide = pages["guia-de-medidas"];
   return (
     <div className="measure">
-      <table className="w-full text-left text-sm mb-5">
-        <caption className="text-left font-medium mb-3">
-          Medidas para consultar seu tamanho
-        </caption>
-        <thead className="bg-mist">
+      <table>
+        <caption>Medidas do corpo <span>(cm)</span></caption>
+        <thead>
           <tr>
-            <th>Peça</th>
-            <th>O que medir em cm</th>
+            <th scope="col">Tamanho</th>
+            <th scope="col">Busto</th>
+            <th scope="col">Cintura</th>
+            <th scope="col">Quadril</th>
+            <th scope="col" className="height-col">Altura do corpo superior</th>
+            <th scope="col" className="height-col">Altura do corpo inferior</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map(([item, areas]) => (
-            <tr key={item}>
-              <td>{item}</td>
-              <td>{areas}</td>
+          {sizes.map(({name, bust, waist, hip, upper, lower}) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              <td>{bust}</td>
+              <td>{waist}</td>
+              <td>{hip}</td>
+              <td className="height-col">{upper}</td>
+              <td className="height-col">{lower}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      <table className="height-table">
+        <caption>Alturas do corpo <span>(cm)</span></caption>
+        <thead>
+          <tr>
+            <th scope="col">Tamanho</th>
+            <th scope="col">Corpo superior</th>
+            <th scope="col">Corpo inferior</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sizes.map(({name, upper, lower}) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              <td>{upper}</td>
+              <td>{lower}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-3 text-sm">Referência de modelagem feminina da Ave Têxtil. Os valores correspondem às medidas do seu corpo. Os tamanhos oferecidos variam conforme a peça.</p>
+      <h3 className="editorial text-3xl mt-8 mb-3">Como se medir</h3>
+      <p className="mb-5">Para tops, camisetas e jaquetas, compare busto e cintura. Para shorts, bermudas e leggings, compare cintura e quadril. Para conjuntos, confira as três medidas.</p>
       <div className="flex gap-4 items-start">
         <svg
           width="78"
@@ -74,8 +106,8 @@ export function Measurements() {
         </div>
       </div>
       <p className="p-4 bg-mist">
-        A modelagem varia por peça. Confirme com a FERG qual tamanho corresponde
-        às suas medidas antes de escolher P, M ou G.
+        <strong className="block mb-1">Ficou entre dois tamanhos?</strong>
+        Se uma medida ficar entre as faixas ou se suas medidas indicarem tamanhos diferentes, fale com a FERG. Informe a peça e suas medidas em centímetros para receber orientação sobre o caimento.
       </p>
     </div>
   );
