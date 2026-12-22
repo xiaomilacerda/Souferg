@@ -11,7 +11,6 @@ export const swatches: Record<string, string> = {
   Preto: "#242424",
   Branco: "#fff",
   Bege: "#d1af89",
-  "Azul-marinho": "#28334a",
   "Verde oliva": "#7f805e",
   "Azul claro": "#a4c6e3",
   Azul: "#6d84a6",
@@ -25,7 +24,7 @@ const order: Record<string, Record<string, number[]>> = {
   "short-saia": { "Verde oliva": [1, 2, 4, 3] },
   "conjunto-top-legging": {
     "Cinza-lavanda": [1, 3, 2],
-    "Azul-marinho": [4],
+    Azul: [4],
     Preto: [6, 5],
   },
   "legging-feminina": { "Cinza-lavanda": [3, 4, 5], Preto: [2, 1] },
@@ -140,4 +139,16 @@ export const related: Record<string, string[]> = {
   "colete-acqua-block": ["short-breeze", "camiseta-recortes"],
   "legging-feminina": ["camiseta-alongada-preta", "jaqueta-feminina"],
   "conjunto-top-legging": ["jaqueta-feminina", "faixa-cabelo-ferg"],
+};
+
+export const swatch = (p: Product, color: string) =>
+  p.id === "conjunto-top-legging" && color === "Azul" ? "#28334a" : swatches[color];
+
+// Preserve selections from older links and saved bags.
+export const catalogColor = (color: string) =>
+  /^azul[- ]marinho$/i.test(color) ? "Azul" : color;
+
+export const selectedColor = (p: Product, value: unknown) => {
+  const color = typeof value === "string" ? catalogColor(value) : "";
+  return p.colors.includes(color) ? color : primary(p);
 };

@@ -1,4 +1,4 @@
-import { primary, shortName, description, pictures } from "@/lib/catalog";
+import { selectedColor, primary, shortName, description, pictures } from "@/lib/catalog";
 import { origin } from "@/lib/site";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -18,8 +18,7 @@ export async function generateMetadata({
   const p = products.find((x) => x.id === slug);
   if (!p) return { title: "Produto não encontrado | FERG" };
   const { cor } = await searchParams;
-  const selected =
-    typeof cor === "string" && p.colors.includes(cor) ? cor : primary(p);
+  const selected = selectedColor(p, cor);
   const title = shortName(p) + " | FERG",
     url = "/produto/" + p.id;
   return {
@@ -58,10 +57,7 @@ export default async function ProductRoute({
   const product = products.find((p) => p.id === slug);
   if (!product) notFound();
   const { cor } = await searchParams;
-  const selected =
-    typeof cor === "string" && product.colors.includes(cor)
-      ? cor
-      : primary(product);
+  const selected = selectedColor(product, cor);
   const url = origin + "/produto/" + slug;
   const data = {
     "@context": "https://schema.org",

@@ -13,6 +13,7 @@ import {
   brl,
   contact,
   findProduct,
+  catalogColor,
   shortName,
   pictures,
   alt,
@@ -103,7 +104,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           const p = findProduct(i?.id);
           if (
             !p ||
-            !p.colors.includes(i.color) ||
+            !p.colors.includes(catalogColor(i.color)) ||
             (p.sizes.length && !p.sizes.includes(i.size))
           ) {
             warn("Algumas opções mudaram. Confira sua seleção.");
@@ -111,7 +112,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           }
           valid = merge(valid, {
             id: p.id,
-            color: i.color,
+            color: catalogColor(i.color),
             size: p.sizes.length ? i.size : "",
             qty: limit(Number(i.qty)),
           });

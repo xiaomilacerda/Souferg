@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/products";
-import { shortName, alt, preview, primary, swatches, brl } from "@/lib/catalog";
+import { shortName, alt, preview, primary, swatch, brl } from "@/lib/catalog";
 export function Card({
   p,
   color = primary(p),
@@ -76,7 +76,7 @@ export function Card({
               role="img"
               aria-label={c}
               className="dot"
-              style={{ background: swatches[c] }}
+              style={{ background: swatch(p, c) }}
             />
           ))}
           <small className="text-[13px]">

@@ -10,7 +10,7 @@ import {
   brl,
   description,
   shortName,
-  swatches,
+  swatch, selectedColor,
   related,
   findProduct,
 } from "@/lib/catalog";
@@ -69,7 +69,7 @@ export default function ProductPage({
     } catch {}
     const sync = () => {
       const c = new URL(location.href).searchParams.get("cor");
-      setColor(c && p.colors.includes(c) ? c : primary(p));
+      setColor(selectedColor(p, c));
       setActive(0);
     };
     try {
@@ -166,7 +166,7 @@ export default function ProductPage({
                   aria-pressed={color === c}
                   onClick={() => choose(c)}
                 >
-                  <span className="dot" style={{ background: swatches[c] }} />
+                  <span className="dot" style={{ background: swatch(p, c) }} />
                   {c}
                   {c === color && <Check size={14} />}
                 </button>
@@ -253,7 +253,9 @@ export default function ProductPage({
           </div>
           <p className="text-sm my-4">
             {qty === 20 && "Limite de 20 unidades por opção. "}
-            {!p.available && "Estoque a confirmar com a FERG."}
+            {p.id === "camiseta-recortes" && size === "GG" && qty === 1
+              ? "GG disponível."
+              : !p.available && "Estoque a confirmar com a FERG."}
           </p>
           <button id="add" className="cta" onClick={submit}>
             {p.price === null ? "Adicionar à consulta" : "Adicionar à sacola"}
